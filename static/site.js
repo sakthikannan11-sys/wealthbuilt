@@ -21,6 +21,7 @@
     results.innerHTML = "";
     if (!matches.length) {
       const empty = document.createElement("li");
+      empty.dataset.testid = "search-empty";
       empty.textContent = "No guides match that search.";
       results.appendChild(empty);
       return;
@@ -29,6 +30,7 @@
       const item = document.createElement("li");
       const link = document.createElement("a");
       link.href = post.url;
+      link.dataset.testid = "search-result";
       link.setAttribute("aria-selected", index === 0 ? "true" : "false");
       const title = document.createElement("strong");
       title.textContent = post.title;

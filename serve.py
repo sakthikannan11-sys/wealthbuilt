@@ -27,6 +27,11 @@ DIST = ROOT / "dist"
 HOST = "127.0.0.1"
 PORT = 4173
 SITE_NAME = "Wealthbuilt"
+TAGLINE = "Money rules, shown in rupees."
+PROMISE = (
+    "Short playbooks on budgeting, fees, tax, and market mechanics. "
+    "One worked rupee example in each guide."
+)
 PUBLIC_ORIGIN = "https://wealthbuilt.vercel.app"
 
 CATEGORIES = [
@@ -230,9 +235,9 @@ def load_page(relative: str) -> tuple[dict, str]:
 
 
 def page(title: str, body: str, posts: list[dict], current: str = "") -> str:
-    nav = ['<a href="/start-here">Start Here</a>']
+    nav = ['<a href="/start-here" data-testid="nav-start-here">Start Here</a>']
     nav.extend(
-        f'<a href="/{slug}"{" aria-current=\"page\"" if current == slug else ""}>{name}</a>'
+        f'<a href="/{slug}" data-testid="nav-{slug}"{" aria-current=\"page\"" if current == slug else ""}>{name}</a>'
         for slug, name in CATEGORIES
     )
     index = [
@@ -251,6 +256,7 @@ def page(title: str, body: str, posts: list[dict], current: str = "") -> str:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{html.escape(title)} · {SITE_NAME}</title>
+  <meta name="description" content="{html.escape(TAGLINE + " " + PROMISE)}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Newsreader:opsz,wght@6..72,500;6..72,650;6..72,700&amp;display=swap" rel="stylesheet">
@@ -259,8 +265,8 @@ def page(title: str, body: str, posts: list[dict], current: str = "") -> str:
 <body>
   <header class="site-header">
     <div class="wrap header-row">
-      <a class="logo" href="/">Wealth<span>built</span></a>
-      <button class="search-btn" id="search-open" type="button">Search <kbd>Ctrl</kbd> <kbd>K</kbd></button>
+      <a class="logo" href="/" data-testid="logo">Wealth<span>built</span></a>
+      <button class="search-btn" id="search-open" data-testid="search-open" type="button">Search <kbd>Ctrl</kbd> <kbd>K</kbd></button>
     </div>
     <div class="wrap nav-row">{"".join(nav)}</div>
   </header>
@@ -268,20 +274,24 @@ def page(title: str, body: str, posts: list[dict], current: str = "") -> str:
   <footer class="site-footer">
     <div class="wrap">
       <ul class="footer-links">
-        <li><a href="/">Home</a></li>
-        <li><a href="/tags">Tags</a></li>
-        <li><a href="/rss.xml">RSS</a></li>
-        <li><a href="/sitemap">Sitemap</a></li>
+        <li><a href="/" data-testid="footer-home">Home</a></li>
+        <li><a href="/tags" data-testid="footer-tags">Tags</a></li>
+        <li><a href="/rss.xml" data-testid="footer-rss">RSS</a></li>
+        <li><a href="/sitemap" data-testid="footer-sitemap">Sitemap</a></li>
       </ul>
       <p class="disclaimer">{html.escape(DISCLAIMER)}</p>
+      <div class="footer-credit">
+        <p>© 2026 {SITE_NAME}.</p>
+        <p>Developed by <span>Sakthi kannan Annan Babu</span></p>
+      </div>
     </div>
   </footer>
   <dialog id="search-dialog">
     <form class="dialog-head" method="dialog">
-      <input id="search-input" type="search" placeholder="Search guides" aria-label="Search guides">
+      <input id="search-input" data-testid="search-input" type="search" placeholder="Search guides" aria-label="Search guides">
       <button class="dialog-close" value="cancel">Close</button>
     </form>
-    <div class="dialog-body"><ul id="search-results"></ul></div>
+    <div class="dialog-body"><ul id="search-results" data-testid="search-results"></ul></div>
   </dialog>
   <script id="search-index" type="application/json">{json.dumps(index)}</script>
   <script src="/site.js"></script>
@@ -293,7 +303,7 @@ def card(post: dict, number: int | None = None) -> str:
     badge = f'<span class="num">{number}</span>' if number else ""
     meta = " · ".join(part for part in (post["category"], post["read_time"]) if part)
     return (
-        f'<a class="card" href="{post["url"]}">{badge}'
+        f'<a class="card" href="{post["url"]}" data-testid="guide-card-{post["slug"]}">{badge}'
         f'<p class="meta">{html.escape(meta)}</p>'
         f'<h3>{html.escape(post["title"])}</h3>'
         f'<p>{html.escape(post["description"])}</p></a>'
@@ -318,13 +328,23 @@ def home(posts: list[dict]) -> str:
         count = sum(1 for post in posts if post["category_slug"] == slug)
         label = "1 guide" if count == 1 else f"{count} guides"
         counts.append(
-            f'<a class="card" href="/{slug}"><p class="meta">{label}</p><h3>{html.escape(name)}</h3></a>'
+            f'<a class="card" href="/{slug}" data-testid="category-card-{slug}"><p class="meta">{label}</p><h3>{html.escape(name)}</h3></a>'
         )
+    pillars = """
+      <a class="card pillar" href="/budgeting" data-testid="pillar-budgeting"><p class="meta">Budgeting</p><h3>Where the salary actually goes</h3><p>From CTC to the rupees you can assign.</p></a>
+      <a class="card pillar" href="/debt-management" data-testid="pillar-fees"><p class="meta">Fees</p><h3>What a charge adds</h3><p>Interest, expense ratios, and the rupees they take.</p></a>
+      <a class="card pillar" href="/tax-planning" data-testid="pillar-tax"><p class="meta">Tax</p><h3>From gross pay to cess</h3><p>One tax year, shown as a sum you can check.</p></a>
+      <a class="card pillar" href="/stock-investing" data-testid="pillar-markets"><p class="meta">Market mechanics</p><h3>How a trade is settled</h3><p>Orders, charges, and what reaches your account.</p></a>
+    """
     body = f"""
-    <section class="hero wrap">
-      <p class="eyebrow">Wealthbuilt</p>
-      <h1>Clear-eyed personal finance for Indian households.</h1>
-      <p class="lede">Short playbooks on budgeting, fees, tax, and market mechanics. One worked rupee example in each guide.</p>
+    <section class="hero wrap" data-testid="hero">
+      <p class="eyebrow">{SITE_NAME}</p>
+      <h1>{html.escape(TAGLINE)}</h1>
+      <p class="lede">{html.escape(PROMISE)}</p>
+    </section>
+    <section class="section wrap">
+      <h2>Four kinds of guide</h2>
+      <div class="grid pillars">{pillars}</div>
     </section>
     <section class="section wrap">
       <h2>Start Here: Essential Guides</h2>
@@ -334,7 +354,7 @@ def home(posts: list[dict]) -> str:
       <h2>Categories</h2>
       <div class="grid">{"".join(counts)}</div>
     </section>"""
-    return page("Clear-eyed personal finance for Indian households", body, posts)
+    return page(TAGLINE.rstrip("."), body, posts)
 
 
 def category_page(slug: str, posts: list[dict]) -> str | None:
@@ -350,7 +370,7 @@ def category_page(slug: str, posts: list[dict]) -> str | None:
         )
         listing = f'<div class="post-list">{items}</div>'
     else:
-        listing = '<p class="empty">No guide is filed here yet. The Start Here set is the place to begin.</p>'
+        listing = '<p class="empty" data-testid="category-empty">No guide is filed here yet. The Start Here set is the place to begin.</p>'
     body = f'<article class="article"><p class="eyebrow">{html.escape(name)}</p><h1>{html.escape(name)}</h1>{listing}</article>'
     return page(name, body, posts, current=slug)
 
@@ -361,7 +381,7 @@ def post_page(category_slug: str, slug: str, posts: list[dict]) -> str | None:
         return None
     question = ""
     if post["reader_question"]:
-        question = f'<div class="question"><strong>Reader question.</strong> {html.escape(post["reader_question"])}</div>'
+        question = f'<div class="question" data-testid="reader-question"><strong>Reader question.</strong> {html.escape(post["reader_question"])}</div>'
     verify = ""
     if post["verify"]:
         items = "".join(f"<li>{html.escape(item)}</li>" for item in post["verify"])
@@ -370,7 +390,7 @@ def post_page(category_slug: str, slug: str, posts: list[dict]) -> str | None:
     meta = " · ".join(part for part in (post["series"], post["read_time"]) if part)
     body = f"""<article class="article">
       <p class="meta"><a href="/{html.escape(category_slug)}">{html.escape(post["category"])}</a> · {html.escape(meta)}.{updated}</p>
-      <h1>{html.escape(post["title"])}</h1>
+      <h1 data-testid="guide-title">{html.escape(post["title"])}</h1>
       <p class="lede">{html.escape(post["description"])}</p>
       {question}
       {verify}
@@ -434,7 +454,7 @@ def rss(posts: list[dict], origin: str | None = None) -> str:
         '<rss version="2.0"><channel>'
         f"<title>{SITE_NAME}</title>"
         f"<link>{root}/</link>"
-        "<description>Clear-eyed personal finance for Indian households.</description>"
+        f"<description>{html.escape(TAGLINE + ' ' + PROMISE)}</description>"
         f"{''.join(items)}</channel></rss>"
     )
 

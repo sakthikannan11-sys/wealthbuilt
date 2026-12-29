@@ -151,6 +151,14 @@ h1, h2, h3 {
 
 .grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 
+.pillars { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+.pillar { border-top: 4px solid #7c3aed; }
+
+.pillar:nth-child(2) { border-top-color: #c026d3; }
+.pillar:nth-child(3) { border-top-color: #4338ca; }
+.pillar:nth-child(4) { border-top-color: #f59e0b; }
+
 .card, .post-list a, .empty {
   background: var(--bg-surface);
   border: 1px solid var(--border);
@@ -213,6 +221,18 @@ h1, h2, h3 {
 .footer-links a { color: #eef2ff; text-decoration: none; font-weight: 600; }
 .footer-links a:hover { color: #fde68a; }
 .disclaimer { max-width: 46rem; color: #e0e7ff; }
+.footer-credit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.5rem;
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+  font-size: 0.82rem;
+  color: #e0e7ff;
+}
+.footer-credit p { margin: 0; }
+.footer-credit span { color: var(--accent); font-weight: 650; }
 
 dialog {
   width: min(560px, calc(100% - 2rem));
