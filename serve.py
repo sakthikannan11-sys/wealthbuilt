@@ -1,9 +1,18 @@
-"""Local preview and static export. Run: python serve.py"""
+"""Wealthbuilt site.
+
+  content/   guides, one Markdown file each
+  static/    CSS, JavaScript, and images
+  templates/ blank guide
+
+  python serve.py         local preview at http://127.0.0.1:4173
+  python serve.py build   write the public site to dist/
+"""
 
 from __future__ import annotations
 
 import html
 import json
+import os
 import re
 import shutil
 import sys
@@ -13,10 +22,12 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent
 CONTENT = ROOT / "content"
-PREVIEW = ROOT / "preview"
+STATIC = ROOT / "static"
+DIST = ROOT / "dist"
 HOST = "127.0.0.1"
 PORT = 4173
 SITE_NAME = "Wealthbuilt"
+PUBLIC_ORIGIN = "https://wealthbuilt.vercel.app"
 
 CATEGORIES = [
     ("budgeting", "Budgeting"),
@@ -428,20 +439,14 @@ def rss(posts: list[dict], origin: str | None = None) -> str:
     )
 
 
-def prefix_root_paths(document: str, base: str) -> str:
-    prefix = "/" + base.strip("/")
-    if prefix == "/":
-        return document
-    return (
-        document.replace('href="/', f'href="{prefix}/')
-        .replace('src="/', f'src="{prefix}/')
-        .replace('"url": "/', f'"url": "{prefix}/')
-    )
-
-
-def export_site(dest: Path, base: str, origin: str) -> None:
+def build_site(dest: Path = DIST, origin: str = PUBLIC_ORIGIN) -> None:
     posts = load_posts()
-    routes = {"/": home(posts), "/start-here": start_here(posts), "/tags": tags_page(posts), "/sitemap": sitemap_page(posts)}
+    routes = {
+        "/": home(posts),
+        "/start-here": start_here(posts),
+        "/tags": tags_page(posts),
+        "/sitemap": sitemap_page(posts),
+    }
     for slug, _name in CATEGORIES:
         document = category_page(slug, posts)
         if document:
@@ -462,48 +467,77 @@ def export_site(dest: Path, base: str, origin: str) -> None:
         relative = "index.html" if route == "/" else route.strip("/") + "/index.html"
         target = dest / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(prefix_root_paths(document, base), encoding="utf-8")
-    (dest / "404.html").write_text(prefix_root_paths(missing, base), encoding="utf-8")
+        target.write_text(document, encoding="utf-8")
+    (dest / "404.html").write_text(missing, encoding="utf-8")
     (dest / "rss.xml").write_text(rss(posts, origin), encoding="utf-8")
-    shutil.copyfile(PREVIEW / "style.css", dest / "style.css")
-    shutil.copyfile(PREVIEW / "site.js", dest / "site.js")
-    (dest / ".nojekyll").write_text("", encoding="utf-8")
-    print(f"Exported {len(routes)} pages to {dest}")
+    if STATIC.exists():
+        shutil.copytree(STATIC, dest, dirs_exist_ok=True)
+    print(f"Built {len(routes)} pages in {dest}")
+
+
+def lookup(path: str, posts: list[dict]) -> tuple[str, int]:
+    if path == "/":
+        return home(posts), 200
+    if path == "/start-here":
+        return start_here(posts), 200
+    if path == "/tags":
+        return tags_page(posts), 200
+    if path == "/sitemap":
+        return sitemap_page(posts), 200
+    parts = [part for part in path.split("/") if part]
+    document = None
+    if len(parts) == 1:
+        document = category_page(parts[0], posts)
+    elif len(parts) == 2:
+        document = post_page(parts[0], parts[1], posts)
+    if document:
+        return document, 200
+    return page(
+        "Not found",
+        '<article class="article"><h1>That page is not on the site.</h1><p><a href="/">Back home</a></p></article>',
+        posts,
+    ), 404
+
+
+TYPES = {
+    ".css": "text/css; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+    ".gif": "image/gif",
+    ".xml": "application/rss+xml; charset=utf-8",
+}
+
+
+def static_file(path: str) -> Path | None:
+    relative = path.lstrip("/")
+    if not relative or relative.endswith("/"):
+        return None
+    candidate = (STATIC / relative).resolve()
+    if STATIC.resolve() not in candidate.parents or not candidate.is_file():
+        return None
+    return candidate
 
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
+        path = urlparse(self.path).path
+        asset = static_file(path)
+        if asset:
+            kind = TYPES.get(asset.suffix.lower(), "application/octet-stream")
+            payload = asset.read_bytes()
+            self.respond(payload, kind)
+            return
         posts = load_posts()
-        path = urlparse(self.path).path.rstrip("/") or "/"
-        if path == "/style.css":
-            self.respond((PREVIEW / "style.css").read_bytes(), "text/css; charset=utf-8")
+        route = path.rstrip("/") or "/"
+        if route == "/rss.xml":
+            self.respond(rss(posts).encode("utf-8"), TYPES[".xml"])
             return
-        if path == "/site.js":
-            self.respond((PREVIEW / "site.js").read_bytes(), "text/javascript; charset=utf-8")
-            return
-        if path == "/rss.xml":
-            self.respond(rss(posts).encode("utf-8"), "application/rss+xml; charset=utf-8")
-            return
-        if path == "/":
-            document = home(posts)
-        elif path == "/start-here":
-            document = start_here(posts)
-        elif path == "/tags":
-            document = tags_page(posts)
-        elif path == "/sitemap":
-            document = sitemap_page(posts)
-        else:
-            parts = [part for part in path.split("/") if part]
-            document = None
-            if len(parts) == 1:
-                document = category_page(parts[0], posts)
-            elif len(parts) == 2:
-                document = post_page(parts[0], parts[1], posts)
-            if document is None:
-                document = page("Not found", '<article class="article"><h1>That page is not on the site.</h1><p><a href="/">Back home</a></p></article>', posts)
-                self.respond(document.encode("utf-8"), "text/html; charset=utf-8", status=404)
-                return
-        self.respond(document.encode("utf-8"), "text/html; charset=utf-8")
+        document, status = lookup(route, posts)
+        self.respond(document.encode("utf-8"), "text/html; charset=utf-8", status)
 
     def respond(self, payload: bytes, content_type: str, status: int = 200) -> None:
         self.send_response(status)
@@ -516,11 +550,16 @@ class Handler(BaseHTTPRequestHandler):
         print(f"[{self.log_date_time_string()}] {fmt % args}")
 
 
+def public_origin() -> str:
+    configured = os.environ.get("VERCEL_PROJECT_PRODUCTION_URL", "").strip()
+    if configured:
+        return configured if configured.startswith("http") else f"https://{configured}"
+    return PUBLIC_ORIGIN
+
+
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "export":
-        site_base = sys.argv[2] if len(sys.argv) > 2 else ""
-        site_origin = sys.argv[3] if len(sys.argv) > 3 else f"http://{HOST}:{PORT}"
-        export_site(ROOT / "docs", site_base, site_origin)
+    if len(sys.argv) > 1 and sys.argv[1] == "build":
+        build_site(origin=public_origin())
     else:
         server = ThreadingHTTPServer((HOST, PORT), Handler)
         print(f"{SITE_NAME} is running at http://{HOST}:{PORT}/")
