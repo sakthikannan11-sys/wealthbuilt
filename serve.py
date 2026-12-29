@@ -1,0 +1,527 @@
+"""Local preview and static export. Run: python serve.py"""
+
+from __future__ import annotations
+
+import html
+import json
+import re
+import shutil
+import sys
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlparse
+
+ROOT = Path(__file__).resolve().parent
+CONTENT = ROOT / "content"
+PREVIEW = ROOT / "preview"
+HOST = "127.0.0.1"
+PORT = 4173
+SITE_NAME = "Wealthbuilt"
+
+CATEGORIES = [
+    ("budgeting", "Budgeting"),
+    ("debt-management", "Debt Management"),
+    ("estate-planning", "Estate Planning"),
+    ("insurance", "Insurance"),
+    ("investments", "Investments"),
+    ("mutual-funds", "Mutual Funds"),
+    ("stock-investing", "Stock Investing"),
+    ("retirement", "Retirement"),
+    ("tax-planning", "Tax Planning"),
+]
+CATEGORY_NAMES = dict(CATEGORIES)
+
+DISCLAIMER = (
+    "Educational content only. Not a SEBI-registered investment advisor, "
+    "tax practitioner, or insurance broker. Consult a qualified professional "
+    "before making financial decisions."
+)
+
+LINK = re.compile(r"\*\*(.+?)\*\*|`([^`]+)`|\[([^\]]+)\]\(([^)]+)\)", re.S)
+
+
+def unquote(value: str) -> str:
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        return value[1:-1]
+    return value
+
+
+def parse_frontmatter(text: str) -> tuple[dict, str]:
+    if not text.startswith("---"):
+        return {}, text
+    end = text.find("\n---", 3)
+    if end == -1:
+        return {}, text
+    raw = text[3:end]
+    body = text[end + 4 :].lstrip("\n")
+    data: dict = {}
+    key = None
+    for line in raw.splitlines():
+        if not line.strip():
+            continue
+        if line.startswith("  - ") and key:
+            data.setdefault(key, [])
+            if not isinstance(data[key], list):
+                data[key] = []
+            data[key].append(unquote(line[4:]))
+            continue
+        if ":" not in line:
+            continue
+        name, value = line.split(":", 1)
+        key = name.strip()
+        value = value.strip()
+        if value == "[]":
+            data[key] = []
+        elif value == "true":
+            data[key] = True
+        elif value == "false":
+            data[key] = False
+        else:
+            data[key] = unquote(value)
+    return data, body
+
+
+def rewrite_href(url: str) -> str:
+    if url.startswith(("http://", "https://", "mailto:", "#")):
+        return url
+    path, _, anchor = url.partition("#")
+    parts = [part for part in path.split("/") if part not in ("", ".")]
+    while parts and parts[0] == "..":
+        parts.pop(0)
+    if parts and parts[-1].endswith(".md"):
+        parts[-1] = parts[-1][:-3]
+    if parts in (["start-here", "index"], ["index"]):
+        target = "/start-here"
+    elif not parts:
+        target = "/"
+    else:
+        target = "/" + "/".join(parts)
+    return target + (f"#{anchor}" if anchor else "")
+
+
+def inline(raw: str) -> str:
+    pieces = []
+    position = 0
+    for match in LINK.finditer(raw):
+        pieces.append(html.escape(raw[position : match.start()]))
+        if match.group(1) is not None:
+            pieces.append(f"<strong>{html.escape(match.group(1))}</strong>")
+        elif match.group(2) is not None:
+            pieces.append(f"<code>{html.escape(match.group(2))}</code>")
+        else:
+            href = html.escape(rewrite_href(match.group(4)), quote=True)
+            pieces.append(f'<a href="{href}">{html.escape(match.group(3))}</a>')
+        position = match.end()
+    pieces.append(html.escape(raw[position:]))
+    return "".join(pieces)
+
+
+def render_markdown(text: str) -> str:
+    lines = text.replace("\r\n", "\n").split("\n")
+    html_parts: list[str] = []
+    index = 0
+
+    def paragraph(block: list[str]) -> None:
+        if block:
+            html_parts.append(f"<p>{inline(' '.join(block))}</p>")
+
+    while index < len(lines):
+        line = lines[index]
+        stripped = line.strip()
+        if not stripped:
+            index += 1
+            continue
+        if stripped == "---":
+            html_parts.append("<hr>")
+            index += 1
+            continue
+        if stripped.startswith("|"):
+            rows = []
+            while index < len(lines) and lines[index].strip().startswith("|"):
+                cells = [cell.strip() for cell in lines[index].strip().strip("|").split("|")]
+                if not all(set(cell) <= set("-: ") for cell in cells):
+                    rows.append(cells)
+                index += 1
+            if rows:
+                head, *body = rows
+                rendered = ["<table><thead><tr>"]
+                rendered.extend(f"<th>{inline(cell)}</th>" for cell in head)
+                rendered.append("</tr></thead><tbody>")
+                for row in body:
+                    rendered.append("<tr>")
+                    rendered.extend(f"<td>{inline(cell)}</td>" for cell in row)
+                    rendered.append("</tr>")
+                rendered.append("</tbody></table>")
+                html_parts.append("".join(rendered))
+            continue
+        if stripped.startswith("#"):
+            level = len(stripped) - len(stripped.lstrip("#"))
+            level = min(max(level, 1), 3)
+            html_parts.append(f"<h{level}>{inline(stripped[level:].strip())}</h{level}>")
+            index += 1
+            continue
+        if re.match(r"[-*] ", stripped):
+            items = []
+            while index < len(lines) and re.match(r"\s*[-*] ", lines[index]):
+                items.append(re.sub(r"^\s*[-*] ", "", lines[index]))
+                index += 1
+            html_parts.append("<ul>" + "".join(f"<li>{inline(item)}</li>" for item in items) + "</ul>")
+            continue
+        if re.match(r"\d+\. ", stripped):
+            items = []
+            while index < len(lines) and re.match(r"\s*\d+\. ", lines[index]):
+                items.append(re.sub(r"^\s*\d+\. ", "", lines[index]))
+                index += 1
+            html_parts.append("<ol>" + "".join(f"<li>{inline(item)}</li>" for item in items) + "</ol>")
+            continue
+        block = []
+        while index < len(lines) and lines[index].strip() and not lines[index].strip().startswith(("#", "|", "- ", "* ")) and lines[index].strip() != "---" and not re.match(r"\d+\. ", lines[index].strip()):
+            block.append(lines[index].strip())
+            index += 1
+        paragraph(block)
+    return "\n".join(html_parts)
+
+
+def load_posts() -> list[dict]:
+    posts = []
+    for slug, name in CATEGORIES:
+        folder = CONTENT / slug
+        if not folder.is_dir():
+            continue
+        for path in sorted(folder.glob("*.md")):
+            meta, body = parse_frontmatter(path.read_text(encoding="utf-8"))
+            posts.append(
+                {
+                    "slug": path.stem,
+                    "category_slug": slug,
+                    "category": meta.get("category") or name,
+                    "title": meta.get("title") or path.stem,
+                    "series": meta.get("series") or "",
+                    "published": meta.get("published") or "",
+                    "last_updated": meta.get("last_updated") or "",
+                    "read_time": meta.get("read_time") or "",
+                    "description": meta.get("description") or "",
+                    "reader_question": meta.get("reader_question") or "",
+                    "sources": meta.get("sources") or [],
+                    "verify": meta.get("verify_before_publish") or [],
+                    "draft": bool(meta.get("draft")),
+                    "body": body,
+                    "url": f"/{slug}/{path.stem}",
+                }
+            )
+    return posts
+
+
+def load_page(relative: str) -> tuple[dict, str]:
+    meta, body = parse_frontmatter((CONTENT / relative).read_text(encoding="utf-8"))
+    return meta, body
+
+
+def page(title: str, body: str, posts: list[dict], current: str = "") -> str:
+    nav = ['<a href="/start-here">Start Here</a>']
+    nav.extend(
+        f'<a href="/{slug}"{" aria-current=\"page\"" if current == slug else ""}>{name}</a>'
+        for slug, name in CATEGORIES
+    )
+    index = [
+        {
+            "title": post["title"],
+            "url": post["url"],
+            "category": post["category"],
+            "series": post["series"],
+            "description": post["description"],
+        }
+        for post in posts
+    ]
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{html.escape(title)} · {SITE_NAME}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Newsreader:opsz,wght@6..72,500;6..72,650;6..72,700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="logo" href="/">Wealth<span>built</span></a>
+      <button class="search-btn" id="search-open" type="button">Search <kbd>Ctrl</kbd> <kbd>K</kbd></button>
+    </div>
+    <div class="wrap nav-row">{"".join(nav)}</div>
+  </header>
+  <main>{body}</main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <ul class="footer-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/tags">Tags</a></li>
+        <li><a href="/rss.xml">RSS</a></li>
+        <li><a href="/sitemap">Sitemap</a></li>
+      </ul>
+      <p class="disclaimer">{html.escape(DISCLAIMER)}</p>
+    </div>
+  </footer>
+  <dialog id="search-dialog">
+    <form class="dialog-head" method="dialog">
+      <input id="search-input" type="search" placeholder="Search guides" aria-label="Search guides">
+      <button class="dialog-close" value="cancel">Close</button>
+    </form>
+    <div class="dialog-body"><ul id="search-results"></ul></div>
+  </dialog>
+  <script id="search-index" type="application/json">{json.dumps(index)}</script>
+  <script src="/site.js"></script>
+</body>
+</html>"""
+
+
+def card(post: dict, number: int | None = None) -> str:
+    badge = f'<span class="num">{number}</span>' if number else ""
+    meta = " · ".join(part for part in (post["category"], post["read_time"]) if part)
+    return (
+        f'<a class="card" href="{post["url"]}">{badge}'
+        f'<p class="meta">{html.escape(meta)}</p>'
+        f'<h3>{html.escape(post["title"])}</h3>'
+        f'<p>{html.escape(post["description"])}</p></a>'
+    )
+
+
+def home(posts: list[dict]) -> str:
+    ordered = []
+    for slug, folder in (
+        ("from-ctc-to-the-money-you-can-assign", "budgeting"),
+        ("credit-card-interest-one-month", "debt-management"),
+        ("expense-ratio-10-year-sip", "mutual-funds"),
+        ("delivery-trade-charges", "stock-investing"),
+        ("salary-tax-tax-year-2026-27", "tax-planning"),
+    ):
+        match = next((post for post in posts if post["slug"] == slug and post["category_slug"] == folder), None)
+        if match:
+            ordered.append(match)
+    start = "".join(card(post, index) for index, post in enumerate(ordered, start=1))
+    counts = []
+    for slug, name in CATEGORIES:
+        count = sum(1 for post in posts if post["category_slug"] == slug)
+        label = "1 guide" if count == 1 else f"{count} guides"
+        counts.append(
+            f'<a class="card" href="/{slug}"><p class="meta">{label}</p><h3>{html.escape(name)}</h3></a>'
+        )
+    body = f"""
+    <section class="hero wrap">
+      <p class="eyebrow">Wealthbuilt</p>
+      <h1>Clear-eyed personal finance for Indian households.</h1>
+      <p class="lede">Short playbooks on budgeting, fees, tax, and market mechanics. One worked rupee example in each guide.</p>
+    </section>
+    <section class="section wrap">
+      <h2>Start Here: Essential Guides</h2>
+      <div class="cards">{start}</div>
+    </section>
+    <section class="section wrap">
+      <h2>Categories</h2>
+      <div class="grid">{"".join(counts)}</div>
+    </section>"""
+    return page("Clear-eyed personal finance for Indian households", body, posts)
+
+
+def category_page(slug: str, posts: list[dict]) -> str | None:
+    name = CATEGORY_NAMES.get(slug)
+    if not name:
+        return None
+    found = [post for post in posts if post["category_slug"] == slug]
+    if found:
+        items = "".join(
+            f'<a href="{post["url"]}"><p class="meta">{html.escape(post["read_time"])}</p>'
+            f'<h3>{html.escape(post["title"])}</h3><p>{html.escape(post["description"])}</p></a>'
+            for post in found
+        )
+        listing = f'<div class="post-list">{items}</div>'
+    else:
+        listing = '<p class="empty">No guide is filed here yet. The Start Here set is the place to begin.</p>'
+    body = f'<article class="article"><p class="eyebrow">{html.escape(name)}</p><h1>{html.escape(name)}</h1>{listing}</article>'
+    return page(name, body, posts, current=slug)
+
+
+def post_page(category_slug: str, slug: str, posts: list[dict]) -> str | None:
+    post = next((item for item in posts if item["category_slug"] == category_slug and item["slug"] == slug), None)
+    if not post:
+        return None
+    question = ""
+    if post["reader_question"]:
+        question = f'<div class="question"><strong>Reader question.</strong> {html.escape(post["reader_question"])}</div>'
+    verify = ""
+    if post["verify"]:
+        items = "".join(f"<li>{html.escape(item)}</li>" for item in post["verify"])
+        verify = f'<div class="verify"><strong>Verify before publish.</strong><ul>{items}</ul></div>'
+    updated = f' Last updated: {html.escape(post["last_updated"])}.' if post["last_updated"] else ""
+    meta = " · ".join(part for part in (post["series"], post["read_time"]) if part)
+    body = f"""<article class="article">
+      <p class="meta"><a href="/{html.escape(category_slug)}">{html.escape(post["category"])}</a> · {html.escape(meta)}.{updated}</p>
+      <h1>{html.escape(post["title"])}</h1>
+      <p class="lede">{html.escape(post["description"])}</p>
+      {question}
+      {verify}
+      {render_markdown(post["body"])}
+    </article>"""
+    return page(post["title"], body, posts, current=category_slug)
+
+
+def start_here(posts: list[dict]) -> str:
+    meta, body = load_page("start-here/index.md")
+    article = f'<article class="article">{render_markdown(body)}</article>'
+    return page(meta.get("title") or "Start Here", article, posts)
+
+
+def tags_page(posts: list[dict]) -> str:
+    groups = []
+    for label, key in (("Category", "category"), ("Series", "series")):
+        values = sorted({post[key] for post in posts if post[key]})
+        chips = "".join(
+            f'<a href="/{next(slug for slug, name in CATEGORIES if name == value)}">{html.escape(value)}</a>'
+            if key == "category"
+            else f'<a href="/tags#{html.escape(value.lower().replace(" ", "-"))}">{html.escape(value)}</a>'
+            for value in values
+        )
+        groups.append(f'<div class="tag-group"><h2>{label}</h2><div class="chips">{chips}</div></div>')
+    series_blocks = []
+    for series in sorted({post["series"] for post in posts if post["series"]}):
+        links = "".join(
+            f'<a href="{post["url"]}">{html.escape(post["title"])}</a>'
+            for post in posts
+            if post["series"] == series
+        )
+        series_blocks.append(
+            f'<div class="tag-group" id="{html.escape(series.lower().replace(" ", "-"))}"><h2>{html.escape(series)}</h2><div class="chips">{links}</div></div>'
+        )
+    body = f'<article class="article"><h1>Tags</h1>{"".join(groups)}{"".join(series_blocks)}</article>'
+    return page("Tags", body, posts)
+
+
+def sitemap_page(posts: list[dict]) -> str:
+    links = ['<li><a href="/">Home</a></li>', '<li><a href="/start-here">Start Here</a></li>', '<li><a href="/tags">Tags</a></li>']
+    links.extend(f'<li><a href="/{slug}">{html.escape(name)}</a></li>' for slug, name in CATEGORIES)
+    links.extend(f'<li><a href="{post["url"]}">{html.escape(post["title"])}</a></li>' for post in posts)
+    body = f'<article class="article"><h1>Sitemap</h1><ul>{"".join(links)}</ul></article>'
+    return page("Sitemap", body, posts)
+
+
+def rss(posts: list[dict], origin: str | None = None) -> str:
+    root = (origin or f"http://{HOST}:{PORT}").rstrip("/")
+    items = []
+    for post in posts:
+        items.append(
+            "<item>"
+            f"<title>{html.escape(post['title'])}</title>"
+            f"<link>{root}{post['url']}</link>"
+            f"<description>{html.escape(post['description'])}</description>"
+            "</item>"
+        )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<rss version="2.0"><channel>'
+        f"<title>{SITE_NAME}</title>"
+        f"<link>{root}/</link>"
+        "<description>Clear-eyed personal finance for Indian households.</description>"
+        f"{''.join(items)}</channel></rss>"
+    )
+
+
+def prefix_root_paths(document: str, base: str) -> str:
+    prefix = "/" + base.strip("/")
+    if prefix == "/":
+        return document
+    return (
+        document.replace('href="/', f'href="{prefix}/')
+        .replace('src="/', f'src="{prefix}/')
+        .replace('"url": "/', f'"url": "{prefix}/')
+    )
+
+
+def export_site(dest: Path, base: str, origin: str) -> None:
+    posts = load_posts()
+    routes = {"/": home(posts), "/start-here": start_here(posts), "/tags": tags_page(posts), "/sitemap": sitemap_page(posts)}
+    for slug, _name in CATEGORIES:
+        document = category_page(slug, posts)
+        if document:
+            routes[f"/{slug}"] = document
+    for post in posts:
+        document = post_page(post["category_slug"], post["slug"], posts)
+        if document:
+            routes[post["url"]] = document
+    missing = page(
+        "Not found",
+        '<article class="article"><h1>That page is not on the site.</h1><p><a href="/">Back home</a></p></article>',
+        posts,
+    )
+    if dest.exists():
+        shutil.rmtree(dest)
+    dest.mkdir(parents=True)
+    for route, document in routes.items():
+        relative = "index.html" if route == "/" else route.strip("/") + "/index.html"
+        target = dest / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(prefix_root_paths(document, base), encoding="utf-8")
+    (dest / "404.html").write_text(prefix_root_paths(missing, base), encoding="utf-8")
+    (dest / "rss.xml").write_text(rss(posts, origin), encoding="utf-8")
+    shutil.copyfile(PREVIEW / "style.css", dest / "style.css")
+    shutil.copyfile(PREVIEW / "site.js", dest / "site.js")
+    (dest / ".nojekyll").write_text("", encoding="utf-8")
+    print(f"Exported {len(routes)} pages to {dest}")
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self) -> None:
+        posts = load_posts()
+        path = urlparse(self.path).path.rstrip("/") or "/"
+        if path == "/style.css":
+            self.respond((PREVIEW / "style.css").read_bytes(), "text/css; charset=utf-8")
+            return
+        if path == "/site.js":
+            self.respond((PREVIEW / "site.js").read_bytes(), "text/javascript; charset=utf-8")
+            return
+        if path == "/rss.xml":
+            self.respond(rss(posts).encode("utf-8"), "application/rss+xml; charset=utf-8")
+            return
+        if path == "/":
+            document = home(posts)
+        elif path == "/start-here":
+            document = start_here(posts)
+        elif path == "/tags":
+            document = tags_page(posts)
+        elif path == "/sitemap":
+            document = sitemap_page(posts)
+        else:
+            parts = [part for part in path.split("/") if part]
+            document = None
+            if len(parts) == 1:
+                document = category_page(parts[0], posts)
+            elif len(parts) == 2:
+                document = post_page(parts[0], parts[1], posts)
+            if document is None:
+                document = page("Not found", '<article class="article"><h1>That page is not on the site.</h1><p><a href="/">Back home</a></p></article>', posts)
+                self.respond(document.encode("utf-8"), "text/html; charset=utf-8", status=404)
+                return
+        self.respond(document.encode("utf-8"), "text/html; charset=utf-8")
+
+    def respond(self, payload: bytes, content_type: str, status: int = 200) -> None:
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def log_message(self, fmt: str, *args) -> None:
+        print(f"[{self.log_date_time_string()}] {fmt % args}")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "export":
+        site_base = sys.argv[2] if len(sys.argv) > 2 else ""
+        site_origin = sys.argv[3] if len(sys.argv) > 3 else f"http://{HOST}:{PORT}"
+        export_site(ROOT / "docs", site_base, site_origin)
+    else:
+        server = ThreadingHTTPServer((HOST, PORT), Handler)
+        print(f"{SITE_NAME} is running at http://{HOST}:{PORT}/")
+        server.serve_forever()

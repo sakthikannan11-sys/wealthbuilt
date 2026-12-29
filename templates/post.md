@@ -56,7 +56,7 @@ Last updated: [Month Year].
 ## [What this example leaves out]
 
 - [Tax, a fee, or a special case you did not count.]
-- [The companion MoneyBlog guide, by title, if there is one.]
+- [The companion Wealthbuilt guide, by title, if there is one.]
 
 ## [Where to confirm the figure]
 
