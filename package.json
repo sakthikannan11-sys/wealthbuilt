@@ -8,7 +8,9 @@
     "test:chromium": "playwright test --project=chromium",
     "test:headed": "playwright test --headed --project=chromium",
     "report": "playwright show-report",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "css": "tailwindcss -i src/tailwind.css -o static/style.css --minify",
+    "css:watch": "tailwindcss -i src/tailwind.css -o static/style.css --watch"
   },
   "keywords": [],
   "author": "",
@@ -16,7 +18,10 @@
   "type": "commonjs",
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "@tailwindcss/cli": "^4.3.5",
+    "@tailwindcss/typography": "^0.5.20",
     "@types/node": "^26.6.12",
+    "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2"
   }
 }

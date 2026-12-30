@@ -59,19 +59,19 @@
     results.innerHTML = "";
     if (!shown.length) {
       const empty = document.createElement("li");
-      empty.className = "empty";
+      empty.className = "rounded-xl border border-zinc-200 bg-white px-4 py-3 text-zinc-500";
       empty.textContent = "No sample row matches these filters.";
       results.appendChild(empty);
       return;
     }
     shown.forEach((bond) => {
       const item = document.createElement("li");
-      item.className = "bond-row";
+      item.className = "rounded-xl border border-zinc-200 bg-white px-3.5 py-3";
       item.dataset.testid = "bond-row";
       const title = document.createElement("strong");
       title.textContent = bond.name;
       const meta = document.createElement("p");
-      meta.className = "meta";
+      meta.className = "m-0 text-[0.86rem] text-zinc-500";
       meta.textContent = [
         bond.isin,
         bond.yield.toFixed(2) + "% yield",

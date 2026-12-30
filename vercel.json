@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "buildCommand": "python serve.py build",
+  "buildCommand": "npm run css && python serve.py build",
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false

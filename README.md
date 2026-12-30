@@ -8,10 +8,11 @@ The public site is [wealthbuilt.vercel.app](https://wealthbuilt.vercel.app/). Gu
 
 ## Setup
 
-Node.js 20 or newer, and Python 3.
+Node.js 20 or newer, and Python 3. Styles are Tailwind utility classes. `src/tailwind.css` is the source, and `npm run css` writes `static/style.css`.
 
 ```bash
 npm ci
+npm run css
 npx playwright install
 ```
 

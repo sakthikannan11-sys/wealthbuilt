@@ -37,6 +37,27 @@ HOME_QUOTES = [
 ]
 PUBLIC_ORIGIN = "https://wealthbuilt.vercel.app"
 
+WRAP = "mx-auto w-[min(1080px,calc(100%-2rem))]"
+CARD = "block rounded-xl border border-zinc-200 bg-white px-[1.05rem] py-4 text-inherit no-underline shadow-sm hover:border-indigo-200"
+META = "m-0 text-[0.86rem] text-zinc-500"
+CARD_TITLE = "my-1 font-serif text-xl leading-tight tracking-tight text-zinc-950"
+CARD_TEXT = "m-0 text-zinc-500"
+EYEBROW = "mb-2 text-[0.78rem] font-semibold tracking-[0.16em] text-indigo-700 uppercase"
+NAV = "rounded-lg px-2 py-1 text-[0.9rem] font-semibold no-underline"
+NAV_TOP = NAV + " text-white/95 hover:bg-white/15 hover:text-white aria-[current=page]:bg-white/15 aria-[current=page]:text-white"
+NAV_PANEL = NAV + " text-zinc-900 hover:bg-indigo-50 hover:text-indigo-700 aria-[current=page]:bg-indigo-50 aria-[current=page]:text-indigo-700"
+SUMMARY = "cursor-pointer list-none rounded-lg px-2 py-1 text-[0.9rem] font-semibold text-white/95 after:ml-0.5 after:text-xs after:content-['▾'] open:bg-white/15 open:text-white group-[.current]:bg-white/15 group-[.current]:text-white [&::-webkit-details-marker]:hidden"
+PANEL = "nav-drop-panel absolute top-[calc(100%+0.35rem)] left-0 z-30 grid min-w-52 rounded-xl bg-white p-1.5 shadow-[0_12px_30px_rgba(9,9,11,0.16)]"
+SECTION = WRAP + " py-3.5"
+SECTION_TITLE = "mb-4 font-serif text-[1.8rem] leading-tight tracking-tight text-zinc-950"
+ARTICLE = "prose prose-zinc mx-auto w-[min(740px,calc(100%-2rem))] max-w-none py-9 prose-headings:font-serif prose-headings:tracking-tight prose-a:text-indigo-700"
+ARTICLE_WIDE = "prose prose-zinc mx-auto w-[min(1080px,calc(100%-2rem))] max-w-none py-9 prose-headings:font-serif prose-headings:tracking-tight prose-a:text-indigo-700"
+QUESTION = "my-5 rounded-xl border border-zinc-200 border-l-4 border-l-violet-600 bg-white px-4 py-3.5"
+VERIFY = "my-5 rounded-xl border border-zinc-200 bg-amber-50 px-4 py-3.5"
+CHIP = "cursor-pointer rounded-full border border-indigo-200 bg-white px-3 py-1 text-[0.85rem] text-indigo-800 hover:border-violet-600 hover:text-violet-800 aria-pressed:border-indigo-700 aria-pressed:bg-indigo-700 aria-pressed:text-white"
+FIELD = "m-0 rounded-xl border border-indigo-100 bg-violet-50 px-3 pt-2 pb-3"
+NOTE = "my-1 text-[0.82rem] text-gray-500"
+
 CATEGORIES = [
     ("budgeting", "Budgeting"),
     ("debt-management", "Debt Management"),
@@ -320,15 +341,16 @@ def path_is_current(path: str, current: str) -> bool:
     return current == path or current.startswith(path + "/")
 
 
-def nav_link(href: str, name: str, current: str) -> str:
+def nav_link(href: str, name: str, current: str, panel: bool = False) -> str:
     path = href.strip("/")
     current_attr = ' aria-current="page"' if current == path else ""
     test_id = "nav-" + path.replace("/", "-")
-    return f'<a href="{href}" data-testid="{test_id}"{current_attr}>{html.escape(name)}</a>'
+    classes = NAV_PANEL if panel else NAV_TOP
+    return f'<a class="{classes}" href="{href}" data-testid="{test_id}"{current_attr}>{html.escape(name)}</a>'
 
 
 def navigation(current: str) -> str:
-    items = ['<a href="/start-here" data-testid="nav-start-here">Start Here</a>']
+    items = [f'<a class="{NAV_TOP}" href="/start-here" data-testid="nav-start-here">Start Here</a>']
     for slug, name in TOP_NAV:
         children = MENU_CHILDREN.get(slug)
         if not children:
@@ -337,11 +359,11 @@ def navigation(current: str) -> str:
         child_paths = [href.strip("/") for href, _label in children]
         parent_on = path_is_current(slug, current) or any(path_is_current(path, current) for path in child_paths)
         open_class = " current" if parent_on else ""
-        links = "".join(nav_link(href, label, current) for href, label in children)
+        links = "".join(nav_link(href, label, current, panel=True) for href, label in children)
         items.append(
-            f'<details class="nav-drop{open_class}">'
-            f'<summary data-testid="nav-{slug}-menu">{html.escape(name)}</summary>'
-            f'<div class="nav-drop-panel">{links}</div>'
+            f'<details class="nav-drop group relative{open_class}">'
+            f'<summary class="{SUMMARY}" data-testid="nav-{slug}-menu">{html.escape(name)}</summary>'
+            f'<div class="{PANEL}">{links}</div>'
             f"</details>"
         )
     return "".join(items)
@@ -379,40 +401,40 @@ def page(title: str, body: str, posts: list[dict], current: str = "") -> str:
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Newsreader:opsz,wght@6..72,500;6..72,650;6..72,700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=layout2">
+  <link rel="stylesheet" href="/style.css?v=tailwind">
 </head>
-<body>
-  <header class="site-header">
-    <div class="wrap header-bar">
-      <a class="logo" href="/" data-testid="logo">Wealth<span>built</span></a>
-      <button class="search-btn" id="search-open" data-testid="search-open" type="button">Search <kbd>Ctrl</kbd> <kbd>K</kbd></button>
-      <nav class="nav-row">{"".join(nav)}</nav>
+<body class="bg-gradient-to-br from-amber-50 via-rose-50 to-sky-100 bg-fixed font-sans text-[1.05rem] leading-relaxed text-zinc-700">
+  <header class="sticky top-0 z-20 border-b border-indigo-900 bg-gradient-to-r from-indigo-700 via-violet-600 to-fuchsia-700 shadow-[0_1px_3px_rgba(49,46,129,0.25)]">
+    <div class="{WRAP} flex flex-wrap items-center gap-x-3.5 gap-y-1.5 py-2 min-[1100px]:flex-nowrap min-[1100px]:py-1.5">
+      <a class="mr-auto text-[1.2rem] font-semibold tracking-tight text-white no-underline min-[1100px]:order-1 min-[1100px]:mr-1.5" href="/" data-testid="logo">Wealth<span class="text-amber-300">built</span></a>
+      <button class="cursor-pointer rounded-lg border-0 bg-amber-300 px-3 py-1.5 text-[0.9rem] font-semibold text-amber-950 hover:bg-amber-200 min-[1100px]:order-3" id="search-open" data-testid="search-open" type="button">Search <kbd class="rounded border border-amber-500 bg-amber-200 px-1 text-xs">Ctrl</kbd> <kbd class="rounded border border-amber-500 bg-amber-200 px-1 text-xs">K</kbd></button>
+      <nav class="flex w-full flex-wrap items-center gap-x-0.5 min-[1100px]:order-2 min-[1100px]:w-auto min-[1100px]:flex-1">{"".join(nav)}</nav>
     </div>
   </header>
   <main>{body}</main>
-  <footer class="site-footer">
-    <div class="wrap footer-bar">
-      <ul class="footer-links">
-        <li><a href="/" data-testid="footer-home">Home</a></li>
-        <li><a href="/tags" data-testid="footer-tags">Tags</a></li>
-        <li><a href="/sitemap" data-testid="footer-sitemap">Sitemap</a></li>
+  <footer class="bg-gradient-to-r from-indigo-700 via-violet-600 to-fuchsia-700 py-4 text-[0.92rem] text-indigo-100">
+    <div class="{WRAP}">
+      <ul class="m-0 mb-2 flex list-none gap-4 p-0">
+        <li><a class="font-semibold text-indigo-50 no-underline hover:text-amber-200" href="/" data-testid="footer-home">Home</a></li>
+        <li><a class="font-semibold text-indigo-50 no-underline hover:text-amber-200" href="/tags" data-testid="footer-tags">Tags</a></li>
+        <li><a class="font-semibold text-indigo-50 no-underline hover:text-amber-200" href="/sitemap" data-testid="footer-sitemap">Sitemap</a></li>
       </ul>
-      <p class="disclaimer">{html.escape(DISCLAIMER)}</p>
-      <div class="footer-credit">
-        <p>© 2026 {SITE_NAME}.</p>
-        <p>Developed by <span>Sakthi kannan Annan Babu</span></p>
+      <p class="m-0 text-indigo-100">{html.escape(DISCLAIMER)}</p>
+      <div class="mt-3 flex flex-wrap gap-x-6 gap-y-1 border-t border-white/25 pt-2.5 text-[0.82rem] text-indigo-100">
+        <p class="m-0">© 2026 {SITE_NAME}.</p>
+        <p class="m-0">Developed by <span class="font-semibold text-amber-300">Sakthi kannan Annan Babu</span></p>
       </div>
     </div>
   </footer>
-  <dialog id="search-dialog">
-    <form class="dialog-head" method="dialog">
-      <input id="search-input" data-testid="search-input" type="search" placeholder="Search guides" aria-label="Search guides">
-      <button class="dialog-close" value="cancel">Close</button>
+  <dialog id="search-dialog" class="w-[min(560px,calc(100%-2rem))] rounded-xl border border-zinc-200 p-0 shadow-[0_20px_50px_rgba(20,23,26,0.16)] backdrop:bg-zinc-900/35">
+    <form class="flex gap-2 border-b border-zinc-200 px-3.5 py-3" method="dialog">
+      <input id="search-input" class="min-w-0 flex-1 border-0 bg-transparent font-sans text-base outline-none" data-testid="search-input" type="search" placeholder="Search guides" aria-label="Search guides">
+      <button class="cursor-pointer rounded-lg border-0 bg-amber-300 px-3 py-1.5 text-[0.9rem] font-semibold text-amber-950 hover:bg-amber-200" value="cancel">Close</button>
     </form>
-    <div class="dialog-body"><ul id="search-results" data-testid="search-results"></ul></div>
+    <div class="px-3.5 py-3"><ul id="search-results" class="m-0 max-h-[50vh] list-none overflow-auto p-1.5" data-testid="search-results"></ul></div>
   </dialog>
   <script id="search-index" type="application/json">{json.dumps(index)}</script>
-  <script src="/site.js?v=quotes"></script>
+  <script src="/site.js?v=tailwind"></script>
 </body>
 </html>"""
 
@@ -450,13 +472,13 @@ def start_here_groups(posts: list[dict]) -> list[tuple[str, list[dict]]]:
 
 
 def card(post: dict, number: int | None = None) -> str:
-    badge = f'<span class="num">{number}</span>' if number else ""
+    badge = f'<span class="mb-2 inline-grid size-6 place-items-center rounded-full bg-indigo-50 text-[0.85rem] font-bold text-indigo-700">{number}</span>' if number else ""
     meta = " · ".join(part for part in (post["category"], post["read_time"]) if part)
     return (
-        f'<a class="card" href="{post["url"]}" data-testid="guide-card-{post["slug"]}">{badge}'
-        f'<p class="meta">{html.escape(meta)}</p>'
-        f'<h3>{html.escape(post["title"])}</h3>'
-        f'<p>{html.escape(post["description"])}</p></a>'
+        f'<a class="{CARD}" href="{post["url"]}" data-testid="guide-card-{post["slug"]}">{badge}'
+        f'<p class="{META}">{html.escape(meta)}</p>'
+        f'<h3 class="{CARD_TITLE}">{html.escape(post["title"])}</h3>'
+        f'<p class="{CARD_TEXT}">{html.escape(post["description"])}</p></a>'
     )
 
 
@@ -466,9 +488,9 @@ def home(posts: list[dict]) -> str:
         cards = "".join(card(post) for post in group)
         slug = name.lower().replace(" ", "-")
         blocks.append(
-            f'<section class="guide-group" data-testid="start-group-{slug}">'
-            f"<h3>{html.escape(name)}</h3>"
-            f'<div class="cards">{cards}</div></section>'
+            f'<section class="m-0" data-testid="start-group-{slug}">'
+            f'<h3 class="mb-3 font-serif text-xl">{html.escape(name)}</h3>'
+            f'<div class="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-3.5">{cards}</div></section>'
         )
     start = "".join(blocks)
     counts = []
@@ -478,48 +500,48 @@ def home(posts: list[dict]) -> str:
         label = "1 guide" if count == 1 else f"{count} guides"
         blurb = CATEGORY_BLURBS.get(slug, "")
         counts.append(
-            f'<a class="card" href="/{slug}" data-testid="category-card-{slug}">'
-            f'<p class="meta">{label}</p><h3>{html.escape(name)}</h3>'
-            f"<p>{html.escape(blurb)}</p></a>"
+            f'<a class="{CARD}" href="/{slug}" data-testid="category-card-{slug}">'
+            f'<p class="{META}">{label}</p><h3 class="{CARD_TITLE}">{html.escape(name)}</h3>'
+            f'<p class="{CARD_TEXT}">{html.escape(blurb)}</p></a>'
         )
-    pillars = """
-      <a class="card pillar" href="/budgeting" data-testid="pillar-budgeting"><p class="meta">Budgeting</p><h3>Where the salary actually goes</h3><p>From a CTC to the rupees left to assign.</p></a>
-      <a class="card pillar" href="/debt-management" data-testid="pillar-debt"><p class="meta">Debt Management</p><h3>What a month on a card adds</h3><p>Interest and GST when a balance stays unpaid.</p></a>
-      <a class="card pillar" href="/insurance" data-testid="pillar-insurance"><p class="meta">Insurance</p><h3>What each policy pays</h3><p>Life cover, health cover, and an endowment plan on the same premium.</p></a>
-      <a class="card pillar" href="/investments" data-testid="pillar-investments"><p class="meta">Investments</p><h3>Labels, charges, and what ₹1 lakh earns</h3><p>An emergency fund, post office schemes, bonds, mutual funds, a share trade, and passive income versus active income.</p></a>
-      <a class="card pillar" href="/retirement" data-testid="pillar-retirement"><p class="meta">Retirement</p><h3>A corpus from one year of spending</h3><p>Today's expenses, grown forward, then multiplied.</p></a>
-      <a class="card pillar" href="/tax-planning" data-testid="pillar-tax"><p class="meta">Tax Planning</p><h3>From gross pay to cess</h3><p>One salary, one tax year, shown as a sum.</p></a>
+    pillars = f"""
+      <a class="{CARD} border-t-4 border-t-violet-600" href="/budgeting" data-testid="pillar-budgeting"><p class="{META}">Budgeting</p><h3 class="{CARD_TITLE}">Where the salary actually goes</h3><p class="{CARD_TEXT}">From a CTC to the rupees left to assign.</p></a>
+      <a class="{CARD} border-t-4 border-t-fuchsia-700" href="/debt-management" data-testid="pillar-debt"><p class="{META}">Debt Management</p><h3 class="{CARD_TITLE}">What a month on a card adds</h3><p class="{CARD_TEXT}">Interest and GST when a balance stays unpaid.</p></a>
+      <a class="{CARD} border-t-4 border-t-indigo-700" href="/insurance" data-testid="pillar-insurance"><p class="{META}">Insurance</p><h3 class="{CARD_TITLE}">What each policy pays</h3><p class="{CARD_TEXT}">Life cover, health cover, and an endowment plan on the same premium.</p></a>
+      <a class="{CARD} border-t-4 border-t-amber-500" href="/investments" data-testid="pillar-investments"><p class="{META}">Investments</p><h3 class="{CARD_TITLE}">Labels, charges, and what ₹1 lakh earns</h3><p class="{CARD_TEXT}">An emergency fund, post office schemes, bonds, mutual funds, a share trade, and passive income versus active income.</p></a>
+      <a class="{CARD} border-t-4 border-t-violet-600" href="/retirement" data-testid="pillar-retirement"><p class="{META}">Retirement</p><h3 class="{CARD_TITLE}">A corpus from one year of spending</h3><p class="{CARD_TEXT}">Today's expenses, grown forward, then multiplied.</p></a>
+      <a class="{CARD} border-t-4 border-t-fuchsia-700" href="/tax-planning" data-testid="pillar-tax"><p class="{META}">Tax Planning</p><h3 class="{CARD_TITLE}">From gross pay to cess</h3><p class="{CARD_TEXT}">One salary, one tax year, shown as a sum.</p></a>
     """
     body = f"""
-    <section class="hero wrap" data-testid="hero">
-      <p class="eyebrow">{SITE_NAME}</p>
-      <h1>{html.escape(TAGLINE)}</h1>
-      <p class="lede">{html.escape(PROMISE)}</p>
+    <section class="{WRAP} mt-4 rounded-2xl bg-gradient-to-br from-indigo-600 via-fuchsia-700 to-amber-400 px-6 py-5 text-white shadow-[0_10px_24px_rgba(67,56,202,0.22)]" data-testid="hero">
+      <p class="{EYEBROW} text-amber-100">{SITE_NAME}</p>
+      <h1 class="mb-2 font-serif text-[clamp(1.85rem,2.8vw,2.55rem)] leading-tight tracking-tight text-white">{html.escape(TAGLINE)}</h1>
+      <p class="m-0 max-w-2xl text-lg text-white">{html.escape(PROMISE)}</p>
     </section>
-    <section class="section wrap">
-      <div class="quote-box" data-testid="home-quote">
-        <blockquote class="home-quote">
-          <p id="home-quote-text">{html.escape(HOME_QUOTES[0])}</p>
+    <section class="{SECTION}">
+      <div class="quote-box rounded-2xl border border-indigo-100 border-l-4 border-l-indigo-700 bg-white px-5 py-4 shadow-sm" data-testid="home-quote">
+        <blockquote class="m-0">
+          <p class="m-0 font-serif text-[clamp(1.35rem,2.2vw,1.85rem)] leading-snug text-zinc-950" id="home-quote-text">{html.escape(HOME_QUOTES[0])}</p>
         </blockquote>
-        <div class="quote-controls" id="quote-controls" hidden>
-          <button type="button" id="quote-prev" aria-label="Previous quote">Previous</button>
-          <p class="quote-count" id="quote-count"></p>
-          <button type="button" id="quote-next" aria-label="Next quote">Next</button>
+        <div class="mt-3 flex items-center gap-3" id="quote-controls" hidden>
+          <button class="cursor-pointer rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-[0.85rem] font-bold text-indigo-700 hover:bg-indigo-100" type="button" id="quote-prev" aria-label="Previous quote">Previous</button>
+          <p class="m-0 text-[0.85rem] text-zinc-500" id="quote-count"></p>
+          <button class="cursor-pointer rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-[0.85rem] font-bold text-indigo-700 hover:bg-indigo-100" type="button" id="quote-next" aria-label="Next quote">Next</button>
         </div>
       </div>
       <script id="home-quotes" type="application/json">{json.dumps(HOME_QUOTES)}</script>
     </section>
-    <section class="section wrap">
-      <h2>The sections</h2>
-      <div class="grid pillars">{pillars}</div>
+    <section class="{SECTION}">
+      <h2 class="{SECTION_TITLE}">The sections</h2>
+      <div class="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3.5 min-[900px]:grid-cols-3">{pillars}</div>
     </section>
-    <section class="section wrap">
-      <h2>Start Here: Essential Guides</h2>
-      <div class="guide-groups">{start}</div>
+    <section class="{SECTION}">
+      <h2 class="{SECTION_TITLE}">Start Here: Essential Guides</h2>
+      <div class="grid gap-5">{start}</div>
     </section>
-    <section class="section wrap">
-      <h2>Categories</h2>
-      <div class="grid">{"".join(counts)}</div>
+    <section class="{SECTION}">
+      <h2 class="{SECTION_TITLE}">Categories</h2>
+      <div class="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3.5 min-[900px]:grid-cols-4">{"".join(counts)}</div>
     </section>"""
     return page(TAGLINE.rstrip("."), body, posts)
 
@@ -540,84 +562,84 @@ SAMPLE_BONDS = [
 
 def bond_filter_page(posts: list[dict]) -> str:
     body = f"""
-    <article class="article article-wide">
-      <p class="eyebrow">Bond Investing</p>
+    <article class="{ARTICLE_WIDE}">
+      <p class="{EYEBROW}">Bond Investing</p>
       <h1>Filter a bond list</h1>
-      <p class="lede">These are sample rows, not live offers and not bonds to buy. Yields are the late-December 2026 teaching figures from the other bond guides. <strong>Verify before publish.</strong></p>
+      <p class="m-0 max-w-2xl text-lg">These are sample rows, not live offers and not bonds to buy. Yields are the late-December 2026 teaching figures from the other bond guides. <strong>Verify before publish.</strong></p>
       <p>Within one group, a selected chip keeps rows that match any selected chip. Groups combine, so a row must pass every group you have touched. A yield under 6 percent stays visible only when no yield chip is on.</p>
-      <div class="bond-tool" data-testid="bond-filter">
-        <form class="bond-filters" id="bond-filters">
-          <div class="bond-filter-head">
-            <label class="bond-search">Search sample rows
-              <input id="bond-query" data-testid="bond-query" type="search" placeholder="Issuer name or sample code">
+      <div class="mt-5 grid gap-4" data-testid="bond-filter">
+        <form class="rounded-2xl border border-indigo-100 border-t-4 border-t-indigo-700 bg-white p-4 shadow-sm" id="bond-filters">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <label class="min-w-64 flex-1 font-bold text-indigo-950">Search sample rows
+              <input id="bond-query" class="mt-1.5 block w-full rounded-lg border border-indigo-200 bg-slate-50 px-3 py-2 font-sans text-zinc-950 outline-indigo-700" data-testid="bond-query" type="search" placeholder="Issuer name or sample code">
             </label>
-            <button type="button" id="bond-clear" class="text-button">Clear filters</button>
+            <button type="button" id="bond-clear" class="cursor-pointer rounded-full border border-indigo-200 bg-indigo-50 px-4 py-2 font-bold text-indigo-700 hover:bg-indigo-100">Clear filters</button>
           </div>
-          <div class="bond-filter-grid">
-          <fieldset>
-            <legend>Yield (% return)</legend>
-            <p class="filter-note">The indicated yield on the row.</p>
-            <div class="chip-row" data-filter="yield">
-              <button type="button" data-value="6-8">6–8%</button>
-              <button type="button" data-value="8-10">8–10%</button>
-              <button type="button" data-value="10plus">&gt;10%</button>
+          <div class="mt-4 grid gap-3 min-[700px]:grid-cols-2 min-[1000px]:grid-cols-3">
+          <fieldset class="{FIELD}">
+            <legend class="px-1 font-bold text-indigo-950">Yield (% return)</legend>
+            <p class="{NOTE}">The indicated yield on the row.</p>
+            <div class="chip-row flex flex-wrap gap-1.5" data-filter="yield">
+              <button type="button" class="{CHIP}" data-value="6-8">6–8%</button>
+              <button type="button" class="{CHIP}" data-value="8-10">8–10%</button>
+              <button type="button" class="{CHIP}" data-value="10plus">&gt;10%</button>
             </div>
           </fieldset>
-          <fieldset>
-            <legend>Balance tenure</legend>
-            <p class="filter-note">Time left until the face value is due.</p>
-            <div class="chip-row" data-filter="tenure">
-              <button type="button" data-value="0-1">0–1 year</button>
-              <button type="button" data-value="1-3">1–3 years</button>
-              <button type="button" data-value="3-5">3–5 years</button>
-              <button type="button" data-value="5plus">&gt;5 years</button>
+          <fieldset class="{FIELD}">
+            <legend class="px-1 font-bold text-indigo-950">Balance tenure</legend>
+            <p class="{NOTE}">Time left until the face value is due.</p>
+            <div class="chip-row flex flex-wrap gap-1.5" data-filter="tenure">
+              <button type="button" class="{CHIP}" data-value="0-1">0–1 year</button>
+              <button type="button" class="{CHIP}" data-value="1-3">1–3 years</button>
+              <button type="button" class="{CHIP}" data-value="3-5">3–5 years</button>
+              <button type="button" class="{CHIP}" data-value="5plus">&gt;5 years</button>
             </div>
           </fieldset>
-          <fieldset>
-            <legend>Interest payment frequency</legend>
-            <div class="chip-row" data-filter="frequency">
-              <button type="button" data-value="monthly">Monthly</button>
-              <button type="button" data-value="quarterly">Quarterly</button>
-              <button type="button" data-value="semi">Semi-annually</button>
-              <button type="button" data-value="annual">Annually</button>
-              <button type="button" data-value="cumulative">Cumulative at maturity</button>
+          <fieldset class="{FIELD}">
+            <legend class="px-1 font-bold text-indigo-950">Interest payment frequency</legend>
+            <div class="chip-row flex flex-wrap gap-1.5" data-filter="frequency">
+              <button type="button" class="{CHIP}" data-value="monthly">Monthly</button>
+              <button type="button" class="{CHIP}" data-value="quarterly">Quarterly</button>
+              <button type="button" class="{CHIP}" data-value="semi">Semi-annually</button>
+              <button type="button" class="{CHIP}" data-value="annual">Annually</button>
+              <button type="button" class="{CHIP}" data-value="cumulative">Cumulative at maturity</button>
             </div>
           </fieldset>
-          <fieldset>
-            <legend>Security type</legend>
-            <div class="chip-row" data-filter="security">
-              <button type="button" data-value="secured">Secured</button>
-              <button type="button" data-value="unsecured">Unsecured</button>
+          <fieldset class="{FIELD}">
+            <legend class="px-1 font-bold text-indigo-950">Security type</legend>
+            <div class="chip-row flex flex-wrap gap-1.5" data-filter="security">
+              <button type="button" class="{CHIP}" data-value="secured">Secured</button>
+              <button type="button" class="{CHIP}" data-value="unsecured">Unsecured</button>
             </div>
           </fieldset>
-          <fieldset>
-            <legend>Credit rating</legend>
-            <p class="filter-note">A higher rating is the safer borrower. Sovereign is the government.</p>
-            <div class="chip-row" data-filter="rating">
-              <button type="button" data-value="AAA">AAA</button>
-              <button type="button" data-value="AA">AA</button>
-              <button type="button" data-value="A">A</button>
-              <button type="button" data-value="BBB">BBB</button>
-              <button type="button" data-value="Sovereign">Sovereign</button>
+          <fieldset class="{FIELD}">
+            <legend class="px-1 font-bold text-indigo-950">Credit rating</legend>
+            <p class="{NOTE}">A higher rating is the safer borrower. Sovereign is the government.</p>
+            <div class="chip-row flex flex-wrap gap-1.5" data-filter="rating">
+              <button type="button" class="{CHIP}" data-value="AAA">AAA</button>
+              <button type="button" class="{CHIP}" data-value="AA">AA</button>
+              <button type="button" class="{CHIP}" data-value="A">A</button>
+              <button type="button" class="{CHIP}" data-value="BBB">BBB</button>
+              <button type="button" class="{CHIP}" data-value="Sovereign">Sovereign</button>
             </div>
           </fieldset>
-          <fieldset>
-            <legend>Redemption type</legend>
-            <p class="filter-note">Whether the principal comes back on one date or in parts.</p>
-            <div class="chip-row" data-filter="redemption">
-              <button type="button" data-value="maturity">On maturity</button>
-              <button type="button" data-value="staggered">Staggered / partial</button>
+          <fieldset class="{FIELD}">
+            <legend class="px-1 font-bold text-indigo-950">Redemption type</legend>
+            <p class="{NOTE}">Whether the principal comes back on one date or in parts.</p>
+            <div class="chip-row flex flex-wrap gap-1.5" data-filter="redemption">
+              <button type="button" class="{CHIP}" data-value="maturity">On maturity</button>
+              <button type="button" class="{CHIP}" data-value="staggered">Staggered / partial</button>
             </div>
           </fieldset>
           </div>
         </form>
         <div>
-          <p id="bond-count" class="meta" data-testid="bond-count"></p>
-          <ul id="bond-results" class="bond-results" data-testid="bond-results"></ul>
+          <p id="bond-count" class="{META}" data-testid="bond-count"></p>
+          <ul id="bond-results" class="m-0 mt-2 grid list-none gap-2.5 p-0" data-testid="bond-results"></ul>
         </div>
       </div>
       <script id="bond-samples" type="application/json">{json.dumps(SAMPLE_BONDS)}</script>
-      <script src="/bond-filter.js"></script>
+      <script src="/bond-filter.js?v=tailwind"></script>
     </article>"""
     return page("Filter a bond list", body, posts, current="bond-investing")
 
@@ -639,11 +661,11 @@ def category_page(slug: str, posts: list[dict]) -> str | None:
         found.sort(key=lambda post: rank.get(post["slug"], len(insurance_order)))
     if found:
         items = "".join(
-            f'<a href="{post["url"]}"><p class="meta">{html.escape(post["read_time"])}</p>'
-            f'<h3>{html.escape(post["title"])}</h3><p>{html.escape(post["description"])}</p></a>'
+            f'<a class="{CARD}" href="{post["url"]}"><p class="{META}">{html.escape(post["read_time"])}</p>'
+            f'<h3 class="{CARD_TITLE}">{html.escape(post["title"])}</h3><p class="{CARD_TEXT}">{html.escape(post["description"])}</p></a>'
             for post in found
         )
-        listing = f'<div class="post-list">{items}</div>'
+        listing = f'<div class="grid gap-3">{items}</div>'
         if slug == "insurance":
             listing = (
                 "<p>Life insurance pays if the insured person dies, or if a savings-style policy reaches its end date. "
@@ -652,20 +674,20 @@ def category_page(slug: str, posts: list[dict]) -> str | None:
                 "<p>The first guide is the map. The next one puts pure term, health, and endowment on the same ₹50,000 premium. "
                 "The last three are the menu notes: why pure term matters, why pure health matters, and why an endowment plan is a poor way to buy protection.</p>"
                 + listing
-                + '<div class="question" data-testid="term-importance">'
+                + f'<div class="{QUESTION}" data-testid="term-importance">'
                 "<strong>Why pure term insurance matters.</strong> "
                 "If the earning person dies, the salary stops and the household bills do not. "
                 "A pure term plan pays a lump sum for that event and nothing if the person lives to the end. "
                 "A savings-style life policy spends most of the premium on a maturity cheque, so the death cover is much smaller for the same money. "
                 '<a href="/insurance/why-pure-term-insurance-matters">See the rupee comparison.</a>'
                 "</div>"
-                '<div class="question" data-testid="health-importance">'
+                f'<div class="{QUESTION}" data-testid="health-importance">'
                 "<strong>Why pure health insurance matters.</strong> "
                 "A hospital bill arrives while you are alive. A term plan pays nothing for that bill, because nobody has died. "
                 "A pure health policy pays covered treatment up to the sum insured and pays nothing back if the year passes with no claim. "
                 '<a href="/insurance/why-pure-health-insurance-matters">See one hospital bill in rupees.</a>'
                 "</div>"
-                '<div class="question" data-testid="endowment-avoid">'
+                f'<div class="{QUESTION}" data-testid="endowment-avoid">'
                 "<strong>Why an endowment plan is a poor way to buy protection.</strong> "
                 "The same premium buys a small death cover because most of it is locked into a maturity cheque. "
                 "If the earning person dies, the family receives that small cover, not the large lump sum a pure term plan prices. "
@@ -675,21 +697,21 @@ def category_page(slug: str, posts: list[dict]) -> str | None:
             )
         if slug == "bond-investing":
             listing += (
-                '<div class="post-list"><a href="/bond-investing/filter-a-bond-list" data-testid="bond-filter-link">'
-                '<p class="meta">Practice screen</p>'
-                '<h3>Filter a sample bond list</h3>'
-                '<p>Yield, time left, payment frequency, security, rating, and redemption.</p></a></div>'
+                f'<div class="grid gap-3"><a class="{CARD}" href="/bond-investing/filter-a-bond-list" data-testid="bond-filter-link">'
+                f'<p class="{META}">Practice screen</p>'
+                f'<h3 class="{CARD_TITLE}">Filter a sample bond list</h3>'
+                f'<p class="{CARD_TEXT}">Yield, time left, payment frequency, security, rating, and redemption.</p></a></div>'
             )
     else:
-        listing = '<p class="empty" data-testid="category-empty">No guide is filed here yet. The Start Here set is the place to begin.</p>'
+        listing = '<p class="rounded-xl border border-zinc-200 bg-white px-4 py-3 text-zinc-500" data-testid="category-empty">No guide is filed here yet. The Start Here set is the place to begin.</p>'
         if slug == "investments":
             links = "".join(
-                f'<a href="{href}"><p class="meta">Section</p><h3>{html.escape(label)}</h3></a>'
+                f'<a class="{CARD}" href="{href}"><p class="{META}">Section</p><h3 class="{CARD_TITLE}">{html.escape(label)}</h3></a>'
                 for href, label in MENU_CHILDREN["investments"]
                 if href != "/investments"
             )
-            listing += f'<div class="post-list">{links}</div>'
-    body = f'<article class="article"><p class="eyebrow">{html.escape(name)}</p><h1>{html.escape(name)}</h1>{listing}</article>'
+            listing += f'<div class="mt-3 grid gap-3">{links}</div>'
+    body = f'<article class="{ARTICLE}"><p class="{EYEBROW}">{html.escape(name)}</p><h1>{html.escape(name)}</h1>{listing}</article>'
     return page(name, body, posts, current=slug)
 
 
@@ -699,17 +721,17 @@ def post_page(category_slug: str, slug: str, posts: list[dict]) -> str | None:
         return None
     question = ""
     if post["reader_question"]:
-        question = f'<div class="question" data-testid="reader-question"><strong>Reader question.</strong> {html.escape(post["reader_question"])}</div>'
+        question = f'<div class="{QUESTION}" data-testid="reader-question"><strong>Reader question.</strong> {html.escape(post["reader_question"])}</div>'
     verify = ""
     if post["verify"]:
         items = "".join(f"<li>{html.escape(item)}</li>" for item in post["verify"])
-        verify = f'<div class="verify"><strong>Verify before publish.</strong><ul>{items}</ul></div>'
+        verify = f'<div class="{VERIFY}"><strong class="text-zinc-950">Verify before publish.</strong><ul class="mt-1.5">{items}</ul></div>'
     updated = f' Last updated: {html.escape(post["last_updated"])}.' if post["last_updated"] else ""
     meta = " · ".join(part for part in (post["series"], post["read_time"]) if part)
-    body = f"""<article class="article">
-      <p class="meta"><a href="/{html.escape(category_slug)}">{html.escape(post["category"])}</a> · {html.escape(meta)}.{updated}</p>
+    body = f"""<article class="{ARTICLE}">
+      <p class="{META}"><a href="/{html.escape(category_slug)}">{html.escape(post["category"])}</a> · {html.escape(meta)}.{updated}</p>
       <h1 data-testid="guide-title">{html.escape(post["title"])}</h1>
-      <p class="lede">{html.escape(post["description"])}</p>
+      <p class="m-0 max-w-2xl text-lg">{html.escape(post["description"])}</p>
       {question}
       {verify}
       {render_markdown(post["body"])}
@@ -727,11 +749,11 @@ def start_here(posts: list[dict]) -> str:
         )
         slug = name.lower().replace(" ", "-")
         sections.append(
-            f'<section class="guide-group" data-testid="start-group-{slug}">'
-            f"<h2>{html.escape(name)}</h2><ul>{items}</ul></section>"
+            f'<section class="m-0" data-testid="start-group-{slug}">'
+            f'<h2 class="mb-3 font-serif text-2xl">{html.escape(name)}</h2><ul>{items}</ul></section>'
         )
     article = (
-        '<article class="article">'
+        f'<article class="{ARTICLE}">'
         "<h1>Start Here: Essential Guides</h1>"
         "<p>Read these in menu order. Budgeting and debt come first. "
         "Insurance covers life and general cover, the same premium used three ways, pure term, health, and endowment. "
@@ -752,23 +774,23 @@ def tags_page(posts: list[dict]) -> str:
     for label, key in (("Category", "category"), ("Series", "series")):
         values = sorted({post[key] for post in posts if post[key]})
         chips = "".join(
-            f'<a href="/{next(slug for slug, name in CATEGORIES if name == value)}">{html.escape(value)}</a>'
+            f'<a class="rounded-full border border-zinc-200 bg-white px-3 py-1 text-[0.92rem] text-zinc-950 no-underline" href="/{next(slug for slug, name in CATEGORIES if name == value)}">{html.escape(value)}</a>'
             if key == "category"
-            else f'<a href="/tags#{html.escape(value.lower().replace(" ", "-"))}">{html.escape(value)}</a>'
+            else f'<a class="rounded-full border border-zinc-200 bg-white px-3 py-1 text-[0.92rem] text-zinc-950 no-underline" href="/tags#{html.escape(value.lower().replace(" ", "-"))}">{html.escape(value)}</a>'
             for value in values
         )
-        groups.append(f'<div class="tag-group"><h2>{label}</h2><div class="chips">{chips}</div></div>')
+        groups.append(f'<div class="mb-6"><h2 class="font-serif text-2xl">{label}</h2><div class="flex flex-wrap gap-2">{chips}</div></div>')
     series_blocks = []
     for series in sorted({post["series"] for post in posts if post["series"]}):
         links = "".join(
-            f'<a href="{post["url"]}">{html.escape(post["title"])}</a>'
+            f'<a class="rounded-full border border-zinc-200 bg-white px-3 py-1 text-[0.92rem] text-zinc-950 no-underline" href="{post["url"]}">{html.escape(post["title"])}</a>'
             for post in posts
             if post["series"] == series
         )
         series_blocks.append(
-            f'<div class="tag-group" id="{html.escape(series.lower().replace(" ", "-"))}"><h2>{html.escape(series)}</h2><div class="chips">{links}</div></div>'
+            f'<div class="mb-6" id="{html.escape(series.lower().replace(" ", "-"))}"><h2 class="font-serif text-2xl">{html.escape(series)}</h2><div class="flex flex-wrap gap-2">{links}</div></div>'
         )
-    body = f'<article class="article"><h1>Tags</h1>{"".join(groups)}{"".join(series_blocks)}</article>'
+    body = f'<article class="{ARTICLE}"><h1>Tags</h1>{"".join(groups)}{"".join(series_blocks)}</article>'
     return page("Tags", body, posts)
 
 
@@ -776,7 +798,7 @@ def sitemap_page(posts: list[dict]) -> str:
     links = ['<li><a href="/">Home</a></li>', '<li><a href="/start-here">Start Here</a></li>', '<li><a href="/tags">Tags</a></li>']
     links.extend(f'<li><a href="/{slug}">{html.escape(name)}</a></li>' for slug, name in CATEGORIES)
     links.extend(f'<li><a href="{post["url"]}">{html.escape(post["title"])}</a></li>' for post in posts)
-    body = f'<article class="article"><h1>Sitemap</h1><ul>{"".join(links)}</ul></article>'
+    body = f'<article class="{ARTICLE}"><h1>Sitemap</h1><ul>{"".join(links)}</ul></article>'
     return page("Sitemap", body, posts)
 
 
@@ -820,7 +842,7 @@ def build_site(dest: Path = DIST, origin: str = PUBLIC_ORIGIN) -> None:
             routes[post["url"]] = document
     missing = page(
         "Not found",
-        '<article class="article"><h1>That page is not on the site.</h1><p><a href="/">Back home</a></p></article>',
+        f'<article class="{ARTICLE}"><h1>That page is not on the site.</h1><p><a href="/">Back home</a></p></article>',
         posts,
     )
     if dest.exists():
@@ -859,7 +881,7 @@ def lookup(path: str, posts: list[dict]) -> tuple[str, int]:
         return document, 200
     return page(
         "Not found",
-        '<article class="article"><h1>That page is not on the site.</h1><p><a href="/">Back home</a></p></article>',
+        f'<article class="{ARTICLE}"><h1>That page is not on the site.</h1><p><a href="/">Back home</a></p></article>',
         posts,
     ), 404
 

@@ -22,6 +22,7 @@
     if (!matches.length) {
       const empty = document.createElement("li");
       empty.dataset.testid = "search-empty";
+      empty.className = "px-3 py-2 text-zinc-500";
       empty.textContent = "No guides match that search.";
       results.appendChild(empty);
       return;
@@ -30,13 +31,16 @@
       const item = document.createElement("li");
       const link = document.createElement("a");
       link.href = post.url;
+      link.className = "block rounded-lg px-3 py-2 text-inherit no-underline hover:bg-indigo-50 aria-selected:bg-indigo-50";
       link.dataset.testid = "search-result";
       link.setAttribute("aria-selected", index === 0 ? "true" : "false");
       const title = document.createElement("strong");
       title.textContent = post.title;
       const meta = document.createElement("small");
+      meta.className = "block text-sm text-zinc-500";
       meta.textContent = post.category + " · " + post.series;
       const detail = document.createElement("small");
+      detail.className = "block text-sm text-zinc-500";
       detail.textContent = post.description;
       link.append(title, meta, detail);
       item.appendChild(link);
