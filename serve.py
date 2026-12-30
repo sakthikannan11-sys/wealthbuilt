@@ -43,6 +43,7 @@ META = "m-0 text-[0.86rem] text-zinc-500"
 CARD_TITLE = "my-1 font-serif text-xl leading-tight tracking-tight text-zinc-950"
 CARD_TEXT = "m-0 text-zinc-500"
 EYEBROW = "mb-2 text-[0.78rem] font-semibold tracking-[0.16em] text-indigo-700 uppercase"
+HERO_EYEBROW = "mb-2 text-[0.78rem] font-semibold tracking-[0.16em] text-amber-100 uppercase"
 NAV = "rounded-lg px-2 py-1 text-[0.9rem] font-semibold no-underline"
 NAV_TOP = NAV + " text-white/95 hover:bg-white/15 hover:text-white aria-[current=page]:bg-white/15 aria-[current=page]:text-white"
 NAV_PANEL = NAV + " text-zinc-900 hover:bg-indigo-50 hover:text-indigo-700 aria-[current=page]:bg-indigo-50 aria-[current=page]:text-indigo-700"
@@ -56,7 +57,7 @@ QUESTION = "my-5 rounded-xl border border-zinc-200 border-l-4 border-l-violet-60
 VERIFY = "my-5 rounded-xl border border-zinc-200 bg-amber-50 px-4 py-3.5"
 CHIP = "cursor-pointer rounded-full border border-indigo-200 bg-white px-3 py-1 text-[0.85rem] text-indigo-800 hover:border-violet-600 hover:text-violet-800 aria-pressed:border-indigo-700 aria-pressed:bg-indigo-700 aria-pressed:text-white"
 FIELD = "m-0 rounded-xl border border-indigo-100 bg-violet-50 px-3 pt-2 pb-3"
-NOTE = "my-1 text-[0.82rem] text-gray-500"
+NOTE = "my-1 text-[0.82rem] text-zinc-600"
 
 CATEGORIES = [
     ("budgeting", "Budgeting"),
@@ -412,15 +413,15 @@ def page(title: str, body: str, posts: list[dict], current: str = "") -> str:
     </div>
   </header>
   <main>{body}</main>
-  <footer class="bg-gradient-to-r from-indigo-700 via-violet-600 to-fuchsia-700 py-4 text-[0.92rem] text-indigo-100">
+  <footer class="bg-gradient-to-r from-indigo-700 via-violet-600 to-fuchsia-700 py-4 text-[0.92rem] text-indigo-50">
     <div class="{WRAP}">
       <ul class="m-0 mb-2 flex list-none gap-4 p-0">
         <li><a class="font-semibold text-indigo-50 no-underline hover:text-amber-200" href="/" data-testid="footer-home">Home</a></li>
         <li><a class="font-semibold text-indigo-50 no-underline hover:text-amber-200" href="/tags" data-testid="footer-tags">Tags</a></li>
         <li><a class="font-semibold text-indigo-50 no-underline hover:text-amber-200" href="/sitemap" data-testid="footer-sitemap">Sitemap</a></li>
       </ul>
-      <p class="m-0 text-indigo-100">{html.escape(DISCLAIMER)}</p>
-      <div class="mt-3 flex flex-wrap gap-x-6 gap-y-1 border-t border-white/25 pt-2.5 text-[0.82rem] text-indigo-100">
+      <p class="m-0 text-indigo-50">{html.escape(DISCLAIMER)}</p>
+      <div class="mt-3 flex flex-wrap gap-x-6 gap-y-1 border-t border-white/25 pt-2.5 text-[0.82rem] text-indigo-50">
         <p class="m-0">© 2026 {SITE_NAME}.</p>
         <p class="m-0">Developed by <span class="font-semibold text-amber-300">Sakthi kannan Annan Babu</span></p>
       </div>
@@ -513,8 +514,8 @@ def home(posts: list[dict]) -> str:
       <a class="{CARD} border-t-4 border-t-fuchsia-700" href="/tax-planning" data-testid="pillar-tax"><p class="{META}">Tax Planning</p><h3 class="{CARD_TITLE}">From gross pay to cess</h3><p class="{CARD_TEXT}">One salary, one tax year, shown as a sum.</p></a>
     """
     body = f"""
-    <section class="{WRAP} mt-4 rounded-2xl bg-gradient-to-br from-indigo-600 via-fuchsia-700 to-amber-400 px-6 py-5 text-white shadow-[0_10px_24px_rgba(67,56,202,0.22)]" data-testid="hero">
-      <p class="{EYEBROW} text-amber-100">{SITE_NAME}</p>
+    <section class="{WRAP} mt-4 rounded-2xl bg-gradient-to-br from-indigo-700 via-fuchsia-700 to-amber-700 px-6 py-5 text-white shadow-[0_10px_24px_rgba(67,56,202,0.22)]" data-testid="hero">
+      <p class="{HERO_EYEBROW}">{SITE_NAME}</p>
       <h1 class="mb-2 font-serif text-[clamp(1.85rem,2.8vw,2.55rem)] leading-tight tracking-tight text-white">{html.escape(TAGLINE)}</h1>
       <p class="m-0 max-w-2xl text-lg text-white">{html.escape(PROMISE)}</p>
     </section>
