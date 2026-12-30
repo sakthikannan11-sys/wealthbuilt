@@ -370,6 +370,7 @@ def navigation(current: str) -> str:
             f'<div class="{PANEL}">{links}</div>'
             f"</details>"
         )
+    items.append(nav_link("/roadmap", "Roadmap", current))
     return "".join(items)
 
 
@@ -394,6 +395,15 @@ def page(title: str, body: str, posts: list[dict], current: str = "") -> str:
             "description": "Yield, time left, payment frequency, security, rating, and redemption, on sample rows.",
         }
     )
+    index.append(
+        {
+            "title": "Finance roadmap",
+            "url": "/roadmap",
+            "category": "Start Here",
+            "series": "Path",
+            "description": "Four phases and eleven steps, with a gate before the next phase.",
+        }
+    )
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -405,7 +415,7 @@ def page(title: str, body: str, posts: list[dict], current: str = "") -> str:
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Newsreader:opsz,wght@6..72,500;6..72,650;6..72,700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=adbanner">
+  <link rel="stylesheet" href="/style.css?v=roadmap5">
 </head>
 <body class="bg-gradient-to-br from-amber-50 via-rose-50 to-sky-100 bg-fixed font-sans text-[1.05rem] leading-relaxed text-zinc-700">
   <header class="sticky top-0 z-20 border-b border-indigo-900 bg-gradient-to-r from-indigo-700 via-violet-600 to-fuchsia-700 shadow-[0_1px_3px_rgba(49,46,129,0.25)]">
@@ -798,8 +808,305 @@ def tags_page(posts: list[dict]) -> str:
     return page("Tags", body, posts)
 
 
+ROADMAP_GLANCE = [
+    {
+        "name": "Phase 1 · Protect",
+        "aside": "So one bad event cannot wreck the family",
+        "steps": [
+            {"n": 1, "title": "Emergency fund", "detail": "6 months of expenses", "start": True},
+            {"n": 2, "title": "Health cover", "detail": "Floater + super top-up"},
+            {"n": 3, "title": "Term insurance", "detail": "10 to 15x income"},
+        ],
+        "gate": "Fund is full and both covers are active",
+    },
+    {
+        "name": "Phase 2 · Clean up",
+        "aside": "Stop paying 10 to 42% a year in interest",
+        "compact": True,
+        "steps": [
+            {"n": 4, "title": "Clear debt", "detail": "Cards first, then loans"},
+        ],
+        "gate": "No loan above about 10% is left",
+    },
+    {
+        "name": "Phase 3 · Grow",
+        "aside": "Money compounds towards named goals",
+        "steps": [
+            {"n": 5, "title": "Start SIPs", "detail": "Small, never stop"},
+            {"n": 6, "title": "Annual step-up", "detail": "+10% every year"},
+            {"n": 7, "title": "Goal buckets", "detail": "Short, medium, long"},
+        ],
+        "gate": "Every goal has its own SIP",
+    },
+    {
+        "name": "Phase 4 · Maintain and preserve",
+        "aside": "Keep more of it and pass it on cleanly",
+        "steps": [
+            {"n": 8, "title": "Taxes and fees", "detail": "Regime, direct plans"},
+            {"n": 9, "title": "Rebalance", "detail": "Once a year"},
+            {"n": 10, "title": "Write a will", "detail": "Plus nominees"},
+            {"n": 11, "title": "Withdrawals", "detail": "3 to 3.5% a year"},
+        ],
+    },
+]
+
+
+ROADMAP_GROUPS = [
+    {
+        "name": "Phase 1 · Protect",
+        "klass": "border-indigo-200",
+        "label_klass": "text-indigo-700",
+        "gate": "Fund is full and both covers are active",
+        "steps": [
+            {
+                "title": "Build an emergency fund",
+                "text": "Cash you can reach. The notes use six months of essential bills, and nine to twelve months when income is irregular or one person earns. On the ₹33,500 bills, three months is ₹1,00,500, six months is ₹2,01,000, nine months is ₹3,01,500, and twelve months is ₹4,02,000. About one month stays in a separate savings account. The rest sits where it can be broken in about a day. A locked certificate does not pay the next month's rent.",
+                "done": "The full amount sits apart from spending money.",
+                "href": "/emergency-fund/six-months-of-bills",
+                "label": "Emergency Fund",
+            },
+            {
+                "title": "Health insurance",
+                "text": "A hospital bill arrives while you are alive. One guide prices a ₹4.8 lakh bill next to a term plan that pays ₹0. The notes aim at a family cover of at least ₹10 lakh in a metro, or ₹5 lakh to ₹10 lakh elsewhere, plus a top-up of ₹25 lakh to ₹50 lakh for a large bill. They look for no room-rent cap, little or no share of the bill left to you, and a short wait on an illness already present. Cover that comes with a job ends when the job ends, so the notes treat it as extra. Verify before publish.",
+                "done": "A policy in your own name is active, and each dependent is on it.",
+                "href": "/insurance/why-pure-health-insurance-matters",
+                "label": "Why pure health insurance matters",
+            },
+            {
+                "title": "Pure term insurance",
+                "text": "If the earning person dies, the salary stops. The same ₹50,000 a year buys a much larger death cover as pure term than as an endowment. The notes use 10 to 15 times yearly income, plus loans still owed, running until about age 60 or until dependents stand on their own. On this ₹10 lakh CTC, 10 times is ₹1 crore and 15 times is ₹1.5 crore. They skip a return of premium, and they skip endowment, money-back, and ULIP mixes. Skip the cover when nobody depends on the income. Verify before publish.",
+                "done": "The policy is issued, and the family knows where the papers are.",
+                "href": "/insurance/why-pure-term-insurance-matters",
+                "label": "Why pure term insurance matters",
+            },
+        ],
+    },
+    {
+        "name": "Phase 2 · Clean up",
+        "klass": "border-amber-200",
+        "label_klass": "text-amber-800",
+        "gate": "No loan above about 10% is left",
+        "steps": [
+            {
+                "title": "Clear high-interest debt",
+                "text": "One month with ₹40,000 left on a card adds interest and GST. The notes clear a rate above about 10% a year first: a card near 36% to 42%, an app or pay-later balance, then a personal loan near 11% to 24%. The minimum is paid on every loan, and spare rupees go to the highest rate. A home loan near 8% to 9%, or an education loan, can keep its schedule. Verify before publish.",
+                "done": "No card balance is carried past the due date, and no loan above about 10% a year remains.",
+                "href": "/debt-management/credit-card-interest-one-month",
+                "label": "Debt Management",
+            },
+        ],
+    },
+    {
+        "name": "Phase 3 · Grow",
+        "klass": "border-emerald-200",
+        "label_klass": "text-emerald-700",
+        "gate": "Every goal has its own SIP",
+        "steps": [
+            {
+                "title": "Start with a small regular amount",
+                "text": "The fee guide uses a ₹10,000 monthly SIP for 10 years, which is ₹12,00,000 put in. The notes start smaller, even ₹1,000 to ₹5,000 a month, and work toward 20% or more of take-home pay. Twenty percent of this household's in-hand ₹8,77,600 is ₹1,75,520 a year. A month of that is ₹14,626.67, and twelve of those months is four paise over the year. The notes keep that first shelf to one broad equity index fund or a flexi-cap fund, plus EPF or PPF, in a direct plan. This page does not name the scheme. A small separate amount for experiences stays out of that transfer. Post office, bonds, mutual funds, and a share trade are the shelves already on this site.",
+                "done": "The transfer has run for six months without a pause.",
+                "links": [
+                    ("/mutual-funds/expense-ratio-10-year-sip", "The ₹10,000 SIP"),
+                    ("/post-office", "Post Office"),
+                    ("/bond-investing", "Bonds"),
+                    ("/mutual-funds", "Mutual Funds"),
+                    ("/stock-investing", "Shares"),
+                ],
+            },
+            {
+                "title": "A yearly step-up",
+                "text": "The notes raise the transfer by 10% a year, or by at least half of a pay rise, and switch that on when the transfer is set up. On the ₹10,000 example, 10% is ₹1,000 more a month. This page shows the sum. It does not say to raise yours.",
+                "done": "The yearly rise is switched on.",
+            },
+            {
+                "title": "Split the money by when it is needed",
+                "text": "The notes match the money to how far away the goal is. Under 3 years: a deposit, or a liquid or short-duration debt fund, for a vehicle, a trip, or a wedding. From 3 to 7 years: a hybrid fund, or about 40% to 60% equity, for a house down payment. Over 7 years: about 70% to 100% in an equity index fund, plus PPF or NPS, for retirement or a child's education. Money for a bill this year stays reachable. This page does not name the fund.",
+                "done": "Each goal has an amount, a date, and its own transfer.",
+                "links": [
+                    ("/emergency-fund/six-months-of-bills", "Money you can reach"),
+                    ("/retirement/fire-number-from-annual-expenses", "A far corpus"),
+                ],
+            },
+        ],
+    },
+    {
+        "name": "Phase 4 · Maintain and preserve",
+        "klass": "border-violet-200",
+        "label_klass": "text-violet-700",
+        "steps": [
+            {
+                "title": "Taxes and fees",
+                "text": "One salary walks from gross pay to cess. A one-percentage-point fee gap is priced on the ₹10,000 SIP. The notes compare the new regime, which is the default, with the old one, and keep the old one only when the deductions are large. They note equity long-term gains up to ₹1.25 lakh a year at a nil rate, then 12.5% after 12 months, and debt-fund gains from April 2023 at the slab rate. An index fund in the notes stays in a direct plan, with an expense ratio under about 0.5%. Verify before publish. The tax guide does not choose a regime.",
+                "done": "The two regimes are compared for this year, and each fund held is a direct plan.",
+                "links": [
+                    ("/tax-planning/salary-tax-tax-year-2026-27", "Tax Planning"),
+                    ("/mutual-funds/expense-ratio-10-year-sip", "The fee gap"),
+                ],
+            },
+            {
+                "title": "Look once a year",
+                "text": "The notes move a bucket back when it has drifted more than 5 percentage points from the mix that was written down. New monthly money is used first. A sale comes only if that is not enough. In the two to three years before a goal, that goal's money shifts toward assets that move less. The check loops to the tax and the fee, then the path continues.",
+                "done": "The yearly review is on the calendar, and it was done this year.",
+            },
+            {
+                "title": "Write who receives what",
+                "text": "A will names who receives the assets and, if needed, a guardian for a child. The notes also put a nominee on every bank account, demat account, mutual fund, EPF, PPF, and policy, and keep one list the family can find. Update it after a marriage, a child, a property purchase, or every three years. This page does not draft the will.",
+                "done": "The will is signed with two witnesses, and every account shows a nominee.",
+            },
+            {
+                "title": "Plan the withdrawals",
+                "text": "₹50,000 a month today becomes about ₹14.38 lakh a year after 15 years at 6 percent. Twenty-five times that year is ₹3,59,48,373. Thirty times is ₹4,31,38,047.60. The notes use the 30-times pile, because they treat Indian inflation as higher than the 25-times figure. A first-year withdrawal of 3% to 3.5% on ₹4,31,38,047.60 is ₹12,94,141.43 to ₹15,09,831.67. They keep two to three years of expenses within reach, five to seven years in a hybrid mix, and the rest in equity, and refill the near bucket from equity in a good year. Verify before publish.",
+                "done": "The withdrawal rule is written down about five years before work stops.",
+                "href": "/retirement/fire-number-from-annual-expenses",
+                "label": "Retirement",
+                "last": True,
+            },
+        ],
+    },
+]
+
+
+def roadmap_glance() -> str:
+    phases = []
+    for phase in ROADMAP_GLANCE:
+        cards = []
+        for index, step in enumerate(phase["steps"]):
+            if index:
+                cards.append(
+                    '<span class="grid place-items-center text-lg leading-none text-zinc-400 min-[760px]:hidden" aria-hidden="true">↓</span>'
+                    '<span class="hidden place-items-center text-lg leading-none text-zinc-400 min-[760px]:grid" aria-hidden="true">→</span>'
+                )
+            if step.get("start"):
+                shell = "border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-800"
+                detail = "text-indigo-100"
+            else:
+                shell = "border-zinc-200 bg-white text-zinc-950 hover:border-indigo-300"
+                detail = "text-zinc-500"
+            width = "min-[760px]:max-w-64 min-[760px]:flex-none" if phase.get("compact") else "flex-1"
+            cards.append(
+                f'<a class="min-w-0 {width} rounded-xl border px-3 py-2.5 no-underline {shell}" href="#step-{step["n"]}">'
+                f'<p class="m-0 text-sm font-semibold">{step["n"]}. {html.escape(step["title"])}</p>'
+                f'<p class="m-0 mt-0.5 text-sm {detail}">{html.escape(step["detail"])}</p>'
+                "</a>"
+            )
+        gate = ""
+        if phase.get("gate"):
+            gate = (
+                '<div class="flex flex-col items-center gap-1 py-3 text-center">'
+                '<span class="text-lg leading-none text-zinc-400" aria-hidden="true">↓</span>'
+                f'<p class="m-0 text-sm font-semibold text-indigo-800">Gate: {html.escape(phase["gate"])}</p>'
+                "</div>"
+            )
+        phases.append(
+            '<section class="rounded-2xl border border-zinc-200 bg-zinc-50 px-3 py-3 sm:px-4">'
+            '<div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">'
+            f'<h3 class="m-0 text-sm font-bold uppercase tracking-[0.12em] text-indigo-800">{html.escape(phase["name"])}</h3>'
+            f'<p class="m-0 text-sm text-zinc-500">{html.escape(phase["aside"])}</p>'
+            "</div>"
+            f'<div class="flex flex-col gap-2 min-[760px]:flex-row min-[760px]:items-stretch">{"".join(cards)}</div>'
+            "</section>"
+            f"{gate}"
+        )
+    return (
+        '<section class="not-prose mb-10 rounded-3xl border border-indigo-100 bg-white p-4 shadow-sm sm:p-5">'
+        '<h2 class="m-0 font-serif text-2xl text-zinc-950">The plan at a glance</h2>'
+        '<p class="mb-1 mt-3 text-base font-semibold text-zinc-950">Protect first, clear debt, then grow and keep your wealth</p>'
+        '<p class="mb-4 mt-0 text-sm text-zinc-500">Start at step 1 and clear each gate before moving down to the next phase.</p>'
+        f'{"".join(phases)}'
+        "</section>"
+    )
+
+
+def roadmap_page(posts: list[dict]) -> str:
+    number = 0
+    groups = []
+    for group in ROADMAP_GROUPS:
+        items = []
+        for step in group["steps"]:
+            number += 1
+            if "links" in step:
+                links = "".join(
+                    f'<a class="rounded-full border border-indigo-200 bg-white px-3 py-1 text-sm font-semibold text-indigo-800 no-underline hover:bg-indigo-50" href="{href}">{html.escape(label)}</a>'
+                    for href, label in step["links"]
+                )
+                action = f'<div class="mt-3 flex flex-wrap gap-2">{links}</div>'
+            elif "href" in step:
+                action = (
+                    f'<a class="mt-3 inline-block text-sm font-semibold text-indigo-700 no-underline hover:text-indigo-900" href="{step["href"]}">'
+                    f'{html.escape(step["label"])}</a>'
+                )
+            else:
+                action = ""
+            done = ""
+            if step.get("done"):
+                done = (
+                    '<p class="mb-0 mt-2 text-sm text-indigo-800">'
+                    '<span class="font-semibold">Done when.</span> '
+                    f'{html.escape(step["done"])}</p>'
+                )
+            card = "border-emerald-300 bg-emerald-50" if step.get("last") else "border-indigo-100 bg-white"
+            items.append(
+                f'<li id="step-{number}" class="relative scroll-mt-40 pb-4 last:pb-0">'
+                f'<span class="absolute -left-[2.4rem] top-3 grid size-7 place-items-center rounded-full bg-indigo-700 text-sm font-bold text-white">{number}</span>'
+                f'<div class="rounded-2xl border {card} px-4 py-3 shadow-sm">'
+                f'<h3 class="m-0 font-serif text-xl leading-tight text-zinc-950">{html.escape(step["title"])}</h3>'
+                f'<p class="mb-0 mt-1 text-zinc-700">{html.escape(step["text"])}</p>'
+                f"{done}{action}</div></li>"
+            )
+        note = ""
+        if group.get("gate"):
+            note = f'<p class="mb-0 mt-3 text-center text-sm font-semibold text-indigo-800">Gate: {html.escape(group["gate"])}</p>'
+        heading = ""
+        shell = "mb-8"
+        if group["name"]:
+            heading = f'<h2 class="m-0 mb-4 text-sm font-bold uppercase tracking-[0.14em] {group["label_klass"]}">{html.escape(group["name"])}</h2>'
+            shell = f'mb-8 rounded-3xl border border-dashed {group["klass"]} bg-white/40 p-4 sm:p-5'
+        groups.append(
+            f'<section class="{shell}">{heading}'
+            f'<ol class="m-0 list-none border-l-2 border-indigo-200 p-0 pl-6">{"".join(items)}</ol>'
+            f"{note}</section>"
+        )
+    body = (
+        f'<article class="{ARTICLE_WIDE}">'
+        f'<p class="{EYEBROW}">Wealthbuilt</p>'
+        "<h1>Finance roadmap</h1>"
+        "<p>Four phases. Clear each gate before the next one. "
+        "The rupee lines belong to one ₹10 lakh salary. "
+        "Each step under the map has the sum and a done-when check. "
+        "This page does not name a fund, a policy, or a deposit.</p>"
+        '<section class="mb-8 rounded-2xl border border-indigo-100 bg-white px-4 py-3 shadow-sm">'
+        '<h2 class="m-0 font-serif text-xl">The household on this page</h2>'
+        "<p class=\"mb-0 mt-1\">A ₹10 lakh CTC leaves ₹27,633.33 a month that can be assigned. The later figures use that household.</p>"
+        '<p class="mb-0 mt-2 text-sm text-indigo-800"><span class="font-semibold">Done when.</span> The month\'s bills and the assignable ₹27,633.33 are written down.</p>'
+        '<a class="mt-3 inline-block text-sm font-semibold no-underline" href="/budgeting/from-ctc-to-the-money-you-can-assign">Budgeting</a>'
+        "</section>"
+        f"{roadmap_glance()}"
+        '<h2 class="m-0 mb-4 font-serif text-2xl">Each step</h2>'
+        f'{"".join(groups)}'
+        '<section class="mb-8 rounded-3xl border border-dashed border-indigo-200 bg-white/40 p-4 sm:p-5">'
+        '<h2 class="m-0 mb-4 text-sm font-bold uppercase tracking-[0.14em] text-indigo-700">Yearly review</h2>'
+        '<ul class="m-0 grid gap-2 p-0">'
+        '<li class="rounded-2xl border border-indigo-100 bg-white px-4 py-3 text-zinc-700">The emergency fund still covers six months of the current bills.</li>'
+        '<li class="rounded-2xl border border-indigo-100 bg-white px-4 py-3 text-zinc-700">Health and term cover still match income, family, and loans.</li>'
+        '<li class="rounded-2xl border border-indigo-100 bg-white px-4 py-3 text-zinc-700">No high-interest debt has come back.</li>'
+        '<li class="rounded-2xl border border-indigo-100 bg-white px-4 py-3 text-zinc-700">The regular transfer has risen by about 10%.</li>'
+        '<li class="rounded-2xl border border-indigo-100 bg-white px-4 py-3 text-zinc-700">The tax regime is compared, and equity gains are checked against the ₹1.25 lakh line.</li>'
+        '<li class="rounded-2xl border border-indigo-100 bg-white px-4 py-3 text-zinc-700">The mix is back to the written split.</li>'
+        '<li class="rounded-2xl border border-indigo-100 bg-white px-4 py-3 text-zinc-700">Nominees and the will are up to date.</li>'
+        "</ul></section>"
+        '<section class="rounded-3xl border border-indigo-100 bg-white px-4 py-4 shadow-sm sm:px-5">'
+        '<h2 class="m-0 font-serif text-2xl text-zinc-950">The notes</h2>'
+        '<p class="text-zinc-700">The PDF is the same checklist, with blank lines for a household\'s own figures. Cover sizes, interest bands, and tax lines in it are rules of thumb. Verify before publish.</p>'
+        '<a class="not-prose inline-block rounded-full bg-indigo-700 px-4 py-2 text-sm font-semibold text-white no-underline hover:bg-indigo-800" href="/my-personal-finance-roadmap.pdf" download>Download the roadmap notes (PDF)</a>'
+        "</section>"
+        "</article>"
+    )
+    return page("Finance roadmap", body, posts, current="roadmap")
+
+
 def sitemap_page(posts: list[dict]) -> str:
-    links = ['<li><a href="/">Home</a></li>', '<li><a href="/start-here">Start Here</a></li>', '<li><a href="/tags">Tags</a></li>']
+    links = ['<li><a href="/">Home</a></li>', '<li><a href="/start-here">Start Here</a></li>', '<li><a href="/roadmap">Roadmap</a></li>', '<li><a href="/tags">Tags</a></li>']
     links.extend(f'<li><a href="/{slug}">{html.escape(name)}</a></li>' for slug, name in CATEGORIES)
     links.extend(f'<li><a href="{post["url"]}">{html.escape(post["title"])}</a></li>' for post in posts)
     body = f'<article class="{ARTICLE}"><h1>Sitemap</h1><ul>{"".join(links)}</ul></article>'
@@ -832,6 +1139,7 @@ def build_site(dest: Path = DIST, origin: str = PUBLIC_ORIGIN) -> None:
     routes = {
         "/": home(posts),
         "/start-here": start_here(posts),
+        "/roadmap": roadmap_page(posts),
         "/tags": tags_page(posts),
         "/sitemap": sitemap_page(posts),
         "/bond-investing/filter-a-bond-list": bond_filter_page(posts),
@@ -869,6 +1177,8 @@ def lookup(path: str, posts: list[dict]) -> tuple[str, int]:
         return home(posts), 200
     if path == "/start-here":
         return start_here(posts), 200
+    if path == "/roadmap":
+        return roadmap_page(posts), 200
     if path == "/tags":
         return tags_page(posts), 200
     if path == "/sitemap":
@@ -900,6 +1210,7 @@ TYPES = {
     ".webp": "image/webp",
     ".gif": "image/gif",
     ".xml": "application/rss+xml; charset=utf-8",
+    ".pdf": "application/pdf",
 }
 
 
