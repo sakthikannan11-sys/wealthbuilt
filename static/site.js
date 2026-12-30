@@ -16,7 +16,7 @@
       return (post.title + " " + post.category + " " + post.series + " " + post.description)
         .toLowerCase()
         .includes(q);
-    }).slice(0, 8);
+    }).slice(0, 30);
     active = 0;
     results.innerHTML = "";
     if (!matches.length) {
@@ -36,7 +36,9 @@
       title.textContent = post.title;
       const meta = document.createElement("small");
       meta.textContent = post.category + " · " + post.series;
-      link.append(title, meta);
+      const detail = document.createElement("small");
+      detail.textContent = post.description;
+      link.append(title, meta, detail);
       item.appendChild(link);
       results.appendChild(item);
     });
@@ -87,4 +89,34 @@
       if (!drop.contains(event.target)) drop.removeAttribute("open");
     });
   });
+})();
+
+(function () {
+  const node = document.querySelector("#home-quotes");
+  const text = document.querySelector("#home-quote-text");
+  const controls = document.querySelector("#quote-controls");
+  const count = document.querySelector("#quote-count");
+  if (!node || !text) return;
+  const quotes = JSON.parse(node.textContent);
+  if (quotes.length < 2) return;
+  let index = 0;
+
+  function show(next) {
+    index = (next + quotes.length) % quotes.length;
+    text.textContent = quotes[index];
+    if (count) count.textContent = (index + 1) + " of " + quotes.length;
+  }
+
+  controls.hidden = false;
+  document.querySelector("#quote-prev").addEventListener("click", () => show(index - 1));
+  document.querySelector("#quote-next").addEventListener("click", () => show(index + 1));
+  let timer = 0;
+  function start() {
+    timer = setInterval(() => show(index + 1), 7000);
+  }
+  const box = document.querySelector(".quote-box");
+  box.addEventListener("mouseenter", () => clearInterval(timer));
+  box.addEventListener("mouseleave", start);
+  show(0);
+  start();
 })();

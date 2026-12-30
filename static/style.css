@@ -168,12 +168,16 @@ h1, h2, h3 {
 
 .lede { max-width: 42rem; font-size: 1.15rem; margin: 0; }
 
-.home-quote {
-  margin: 0;
-  max-width: 36rem;
-  padding: 0.15rem 0 0.15rem 1.1rem;
+.quote-box {
+  max-width: 42rem;
+  background: #ffffff;
+  border: 1px solid #e0e7ff;
   border-left: 4px solid #4338ca;
+  border-radius: 1rem;
+  padding: 1.15rem 1.25rem 1rem;
+  box-shadow: var(--shadow);
 }
+.home-quote { margin: 0; }
 .home-quote p {
   margin: 0;
   font-family: var(--font-serif);
@@ -181,6 +185,26 @@ h1, h2, h3 {
   line-height: 1.25;
   color: var(--text);
 }
+.quote-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+}
+.quote-controls[hidden] { display: none; }
+.quote-controls button {
+  border: 1px solid #c7d2fe;
+  background: #eef2ff;
+  color: #4338ca;
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.quote-controls button:hover { background: #e0e7ff; }
+.quote-count { margin: 0; color: var(--muted); font-size: 0.85rem; }
 
 .section { padding: 1rem 0 2rem; }
 

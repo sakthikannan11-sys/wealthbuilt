@@ -1,6 +1,6 @@
 ---
 title: "[Clear outcome]: [the specific rule or mechanic]"
-category: "[Budgeting | Debt Management | Insurance | Investments | Mutual Funds | Stock Investing | Post Office Schemes | Bond Investing | Retirement | Tax Planning]"
+category: "[Budgeting | Debt Management | Insurance | Investments | Emergency Fund | Passive Income vs Active Income | Mutual Funds | Stock Investing | Post Office Schemes | Bond Investing | Retirement | Tax Planning]"
 series: "[Pay Slip | Fee Drag | Cover Note | Tax Year | Market Desk]"
 published: "YYYY-MM-DD"
 last_updated: "Month Year"

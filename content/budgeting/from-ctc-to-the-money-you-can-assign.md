@@ -91,7 +91,7 @@ Everyday wants, kept to ₹12,000, leave:
 
 ₹39,633.33 − ₹12,000 = **₹27,633.33**
 
-That ₹27,633.33 is the amount you can assign — an emergency fund, a SIP (a monthly mutual fund investment), or a debt payment. Name the job before the month spends it for you.
+That ₹27,633.33 is the amount you can assign — an [emergency fund](/emergency-fund/six-months-of-bills), a SIP (a monthly mutual fund investment), or a debt payment. Name the job before the month spends it for you.
 
 ## Where to confirm the figure
 

@@ -5,7 +5,7 @@ description: "Every published guide, in menu order, for a salaried household."
 
 # Start Here: Essential Guides
 
-Read these in menu order. Budgeting and debt come first. Insurance covers life and general cover, the same premium used three ways, pure term, health, and endowment. Mutual funds cover the directory, the asset-structure-goal map, the debt labels, the equity labels, and the size-band rule. Stock investing, post office schemes, and bond investing follow, including the sample bond filter. Retirement and tax planning close the list. Each guide has a worked rupee example.
+Read these in menu order. Budgeting and debt come first. Insurance covers life and general cover, the same premium used three ways, pure term, health, and endowment. Emergency fund prices three and six months of the same household bills. Post office schemes and bond investing follow, including the sample bond filter. Mutual funds cover the directory, the asset-structure-goal map, the debt labels, the equity labels, and the size-band rule. Stock investing follows. Passive Income vs Active Income puts one month of salary beside the interest on ₹10 lakh. Retirement and tax planning close the list. Each guide has a worked rupee example.
 
 ## Budgeting
 
@@ -23,6 +23,20 @@ Read these in menu order. Budgeting and debt come first. Insurance covers life a
 - [Why pure health insurance matters](../insurance/why-pure-health-insurance-matters.md) — Insurance
 - [Why an endowment plan is a poor way to buy protection](../insurance/why-avoid-endowment-plans.md) — Insurance
 
+## Emergency Fund
+
+- [Six months of bills, priced as an emergency fund](../emergency-fund/six-months-of-bills.md) — Emergency Fund
+
+## Post Office Schemes
+
+- [Post office savings schemes, and what ₹1 lakh earns](../post-office/post-office-savings-schemes.md) — Post Office Schemes
+
+## Bond Investing
+
+- [The kinds of bonds a household can hold](../bond-investing/types-of-bonds-in-india.md) — Bond Investing
+- [What ₹1 lakh earns in three kinds of bonds](../bond-investing/what-one-lakh-earns-in-three-bonds.md) — Bond Investing
+- [Filter a sample bond list](/bond-investing/filter-a-bond-list) — Bond Investing
+
 ## Mutual Funds
 
 - [What an expense ratio costs a 10-year SIP](../mutual-funds/expense-ratio-10-year-sip.md) — Mutual Funds
@@ -36,15 +50,9 @@ Read these in menu order. Budgeting and debt come first. Insurance covers life a
 
 - [What a delivery trade costs when the price does not move](../stock-investing/delivery-trade-charges.md) — Stock Investing
 
-## Post Office Schemes
+## Passive Income vs Active Income
 
-- [Post office savings schemes, and what ₹1 lakh earns](../post-office/post-office-savings-schemes.md) — Post Office Schemes
-
-## Bond Investing
-
-- [The kinds of bonds a household can hold](../bond-investing/types-of-bonds-in-india.md) — Bond Investing
-- [What ₹1 lakh earns in three kinds of bonds](../bond-investing/what-one-lakh-earns-in-three-bonds.md) — Bond Investing
-- [Filter a sample bond list](/bond-investing/filter-a-bond-list) — Bond Investing
+- [One month of salary beside one month of interest](../passive-vs-active/salary-beside-interest.md) — Passive Income vs Active Income
 
 ## Retirement
 

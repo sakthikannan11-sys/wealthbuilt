@@ -32,6 +32,9 @@ PROMISE = (
     "Short playbooks on budgeting, debt, insurance, investing, retirement, and tax. "
     "One worked rupee example in each guide."
 )
+HOME_QUOTES = [
+    "Insurance is more important than Investing",
+]
 PUBLIC_ORIGIN = "https://wealthbuilt.vercel.app"
 
 CATEGORIES = [
@@ -39,10 +42,12 @@ CATEGORIES = [
     ("debt-management", "Debt Management"),
     ("insurance", "Insurance"),
     ("investments", "Investments"),
-    ("mutual-funds", "Mutual Funds"),
-    ("stock-investing", "Stock Investing"),
+    ("emergency-fund", "Emergency Fund"),
     ("post-office", "Post Office Schemes"),
     ("bond-investing", "Bond Investing"),
+    ("mutual-funds", "Mutual Funds"),
+    ("stock-investing", "Stock Investing"),
+    ("passive-vs-active", "Passive Income vs Active Income"),
     ("retirement", "Retirement"),
     ("tax-planning", "Tax Planning"),
 ]
@@ -51,7 +56,9 @@ CATEGORY_BLURBS = {
     "budgeting": "From a CTC to the rupees left to assign.",
     "debt-management": "Interest and GST when a card balance stays unpaid.",
     "insurance": "Life cover, health cover, and an endowment plan on the same premium.",
-    "investments": "Mutual funds, a share trade, post office schemes, and bonds.",
+    "investments": "An emergency fund, post office schemes, bonds, mutual funds, a share trade, and passive income versus active income.",
+    "emergency-fund": "Three and six months of the same household bills, as money you can reach.",
+    "passive-vs-active": "One month of salary beside the interest on ₹10 lakh.",
     "mutual-funds": "Directory labels, debt funds, equity funds, and the size-band rule.",
     "stock-investing": "What a delivery trade costs when the price does not move.",
     "post-office": "India Post schemes, and what ₹1 lakh earns.",
@@ -60,15 +67,17 @@ CATEGORY_BLURBS = {
     "tax-planning": "One salary, one tax year, from gross pay to cess.",
 }
 NESTED_GUIDES = {
-    "investments": ("mutual-funds", "stock-investing", "post-office", "bond-investing"),
+    "investments": ("emergency-fund", "post-office", "bond-investing", "mutual-funds", "stock-investing", "passive-vs-active"),
 }
 MENU_CHILDREN = {
     "investments": [
         ("/investments", "Overview"),
-        ("/mutual-funds", "Mutual Funds"),
-        ("/stock-investing", "Stock Investing"),
+        ("/emergency-fund", "Emergency Fund"),
         ("/post-office", "Post Office Schemes"),
         ("/bond-investing", "Bond Investing"),
+        ("/mutual-funds", "Mutual Funds"),
+        ("/stock-investing", "Stock Investing"),
+        ("/passive-vs-active", "Passive Income vs Active Income"),
     ],
     "insurance": [
         ("/insurance", "Overview"),
@@ -80,7 +89,7 @@ MENU_CHILDREN = {
 TOP_NAV = [
     item
     for item in CATEGORIES
-    if item[0] not in ("mutual-funds", "stock-investing", "post-office", "bond-investing")
+    if item[0] not in ("emergency-fund", "passive-vs-active", "mutual-funds", "stock-investing", "post-office", "bond-investing")
 ]
 START_HERE = [
     ("from-ctc-to-the-money-you-can-assign", "budgeting"),
@@ -90,6 +99,10 @@ START_HERE = [
     ("why-pure-term-insurance-matters", "insurance"),
     ("why-pure-health-insurance-matters", "insurance"),
     ("why-avoid-endowment-plans", "insurance"),
+    ("six-months-of-bills", "emergency-fund"),
+    ("post-office-savings-schemes", "post-office"),
+    ("types-of-bonds-in-india", "bond-investing"),
+    ("what-one-lakh-earns-in-three-bonds", "bond-investing"),
     ("expense-ratio-10-year-sip", "mutual-funds"),
     ("mutual-fund-category-list", "mutual-funds"),
     ("types-of-mutual-funds", "mutual-funds"),
@@ -97,9 +110,7 @@ START_HERE = [
     ("types-of-equity-mutual-funds", "mutual-funds"),
     ("large-mid-small-flexi-multicap", "mutual-funds"),
     ("delivery-trade-charges", "stock-investing"),
-    ("post-office-savings-schemes", "post-office"),
-    ("types-of-bonds-in-india", "bond-investing"),
-    ("what-one-lakh-earns-in-three-bonds", "bond-investing"),
+    ("salary-beside-interest", "passive-vs-active"),
     ("fire-number-from-annual-expenses", "retirement"),
     ("salary-tax-tax-year-2026-27", "tax-planning"),
 ]
@@ -108,6 +119,8 @@ GUIDE_GROUP_FOR = {
     "debt-management": "Debt Management",
     "insurance": "Insurance",
     "investments": "Investments",
+    "emergency-fund": "Emergency Fund",
+    "passive-vs-active": "Passive Income vs Active Income",
     "mutual-funds": "Mutual Funds",
     "stock-investing": "Stock Investing",
     "post-office": "Post Office Schemes",
@@ -346,6 +359,15 @@ def page(title: str, body: str, posts: list[dict], current: str = "") -> str:
         }
         for post in posts
     ]
+    index.append(
+        {
+            "title": "Filter a sample bond list",
+            "url": "/bond-investing/filter-a-bond-list",
+            "category": "Bond Investing",
+            "series": "Practice screen",
+            "description": "Yield, time left, payment frequency, security, rating, and redemption, on sample rows.",
+        }
+    )
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -390,7 +412,7 @@ def page(title: str, body: str, posts: list[dict], current: str = "") -> str:
     <div class="dialog-body"><ul id="search-results" data-testid="search-results"></ul></div>
   </dialog>
   <script id="search-index" type="application/json">{json.dumps(index)}</script>
-  <script src="/site.js"></script>
+  <script src="/site.js?v=quotes"></script>
 </body>
 </html>"""
 
@@ -464,7 +486,7 @@ def home(posts: list[dict]) -> str:
       <a class="card pillar" href="/budgeting" data-testid="pillar-budgeting"><p class="meta">Budgeting</p><h3>Where the salary actually goes</h3><p>From a CTC to the rupees left to assign.</p></a>
       <a class="card pillar" href="/debt-management" data-testid="pillar-debt"><p class="meta">Debt Management</p><h3>What a month on a card adds</h3><p>Interest and GST when a balance stays unpaid.</p></a>
       <a class="card pillar" href="/insurance" data-testid="pillar-insurance"><p class="meta">Insurance</p><h3>What each policy pays</h3><p>Life cover, health cover, and an endowment plan on the same premium.</p></a>
-      <a class="card pillar" href="/investments" data-testid="pillar-investments"><p class="meta">Investments</p><h3>Labels, charges, and what ₹1 lakh earns</h3><p>Mutual funds, a share trade, post office schemes, and bonds.</p></a>
+      <a class="card pillar" href="/investments" data-testid="pillar-investments"><p class="meta">Investments</p><h3>Labels, charges, and what ₹1 lakh earns</h3><p>An emergency fund, post office schemes, bonds, mutual funds, a share trade, and passive income versus active income.</p></a>
       <a class="card pillar" href="/retirement" data-testid="pillar-retirement"><p class="meta">Retirement</p><h3>A corpus from one year of spending</h3><p>Today's expenses, grown forward, then multiplied.</p></a>
       <a class="card pillar" href="/tax-planning" data-testid="pillar-tax"><p class="meta">Tax Planning</p><h3>From gross pay to cess</h3><p>One salary, one tax year, shown as a sum.</p></a>
     """
@@ -475,9 +497,17 @@ def home(posts: list[dict]) -> str:
       <p class="lede">{html.escape(PROMISE)}</p>
     </section>
     <section class="section wrap">
-      <blockquote class="home-quote" data-testid="home-quote">
-        <p>Insurance is more important than Investing</p>
-      </blockquote>
+      <div class="quote-box" data-testid="home-quote">
+        <blockquote class="home-quote">
+          <p id="home-quote-text">{html.escape(HOME_QUOTES[0])}</p>
+        </blockquote>
+        <div class="quote-controls" id="quote-controls" hidden>
+          <button type="button" id="quote-prev" aria-label="Previous quote">Previous</button>
+          <p class="quote-count" id="quote-count"></p>
+          <button type="button" id="quote-next" aria-label="Next quote">Next</button>
+        </div>
+      </div>
+      <script id="home-quotes" type="application/json">{json.dumps(HOME_QUOTES)}</script>
     </section>
     <section class="section wrap">
       <h2>The sections</h2>
@@ -705,8 +735,11 @@ def start_here(posts: list[dict]) -> str:
         "<h1>Start Here: Essential Guides</h1>"
         "<p>Read these in menu order. Budgeting and debt come first. "
         "Insurance covers life and general cover, the same premium used three ways, pure term, health, and endowment. "
+        "Emergency fund prices three and six months of the same household bills. "
+        "Post office schemes and bond investing follow, including the sample bond filter. "
         "Mutual funds cover the directory, the asset-structure-goal map, the debt labels, the equity labels, and the size-band rule. "
-        "Stock investing, post office schemes, and bond investing follow, including the sample bond filter. "
+        "Stock investing follows. "
+        "Passive Income vs Active Income puts one month of salary beside the interest on ₹10 lakh. "
         "Retirement and tax planning close the list. Each guide has a worked rupee example.</p>"
         f"{''.join(sections)}"
         "</article>"
