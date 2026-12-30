@@ -46,7 +46,7 @@ These are the wide tabs on a typical Indian fund list.
 - **Real assets** point at things such as property-related holdings. Read the factsheet for what is actually owned.
 - **Other and specialty** labels cover narrower mandates. A sector fund, a theme, or a long-short strategy belongs here in spirit: the fund is allowed to concentrate, or to use a method most household equity funds do not use.
 
-Start with the shelf. Then read the narrower name inside it.
+Start with the shelf. Then read the narrower name inside it. [Types of mutual funds: asset, structure, and goal](/mutual-funds/types-of-mutual-funds) sorts the same labels the way AMFI does: what the fund buys, when you can enter or leave, and whether a lock-in or an index does the rest.
 
 ## The equity labels people meet first
 

@@ -27,16 +27,19 @@ Read these in menu order: Budgeting, Debt Management, Insurance (life and genera
 
 8. [What an expense ratio costs a 10-year SIP](../mutual-funds/expense-ratio-10-year-sip.md) — Mutual Funds
 9. [How to read a mutual fund category list](../mutual-funds/mutual-fund-category-list.md) — Mutual Funds
-10. [Large, mid, small, flexi, and multi-cap: the holding rule](../mutual-funds/large-mid-small-flexi-multicap.md) — Mutual Funds
-11. [What a delivery trade costs when the price does not move](../stock-investing/delivery-trade-charges.md) — Stock Investing
-12. [Post office savings schemes, and what ₹1 lakh earns](../post-office/post-office-savings-schemes.md) — Post Office Schemes
-13. [The kinds of bonds a household can hold](../bond-investing/types-of-bonds-in-india.md) — Bond Investing
-14. [What ₹1 lakh earns in three kinds of bonds](../bond-investing/what-one-lakh-earns-in-three-bonds.md) — Bond Investing
+10. [Types of mutual funds: asset, structure, and goal](../mutual-funds/types-of-mutual-funds.md) — Mutual Funds
+11. [Types of debt mutual funds: the SEBI labels](../mutual-funds/types-of-debt-mutual-funds.md) — Mutual Funds
+12. [Types of equity mutual funds: the SEBI labels](../mutual-funds/types-of-equity-mutual-funds.md) — Mutual Funds
+13. [Large, mid, small, flexi, and multi-cap: the holding rule](../mutual-funds/large-mid-small-flexi-multicap.md) — Mutual Funds
+14. [What a delivery trade costs when the price does not move](../stock-investing/delivery-trade-charges.md) — Stock Investing
+15. [Post office savings schemes, and what ₹1 lakh earns](../post-office/post-office-savings-schemes.md) — Post Office Schemes
+16. [The kinds of bonds a household can hold](../bond-investing/types-of-bonds-in-india.md) — Bond Investing
+17. [What ₹1 lakh earns in three kinds of bonds](../bond-investing/what-one-lakh-earns-in-three-bonds.md) — Bond Investing
 
 ## Retirement
 
-15. [A FIRE number from one year of spending](../retirement/fire-number-from-annual-expenses.md) — Retirement
+18. [A FIRE number from one year of spending](../retirement/fire-number-from-annual-expenses.md) — Retirement
 
 ## Tax Planning
 
-16. [Salary tax in Tax Year 2026-27, from gross pay to cess](../tax-planning/salary-tax-tax-year-2026-27.md) — Tax Planning
+19. [Salary tax in Tax Year 2026-27, from gross pay to cess](../tax-planning/salary-tax-tax-year-2026-27.md) — Tax Planning

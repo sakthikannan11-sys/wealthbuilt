@@ -77,6 +77,9 @@ START_HERE = [
     ("why-avoid-endowment-plans", "insurance"),
     ("expense-ratio-10-year-sip", "mutual-funds"),
     ("mutual-fund-category-list", "mutual-funds"),
+    ("types-of-mutual-funds", "mutual-funds"),
+    ("types-of-debt-mutual-funds", "mutual-funds"),
+    ("types-of-equity-mutual-funds", "mutual-funds"),
     ("large-mid-small-flexi-multicap", "mutual-funds"),
     ("delivery-trade-charges", "stock-investing"),
     ("post-office-savings-schemes", "post-office"),
@@ -556,6 +559,16 @@ def category_page(slug: str, posts: list[dict]) -> str | None:
     if not name:
         return None
     found = [post for post in posts if post["category_slug"] == slug]
+    if slug == "insurance":
+        insurance_order = [
+            "life-and-general-insurance-india",
+            "term-health-endowment-same-premium",
+            "why-pure-term-insurance-matters",
+            "why-pure-health-insurance-matters",
+            "why-avoid-endowment-plans",
+        ]
+        rank = {guide: index for index, guide in enumerate(insurance_order)}
+        found.sort(key=lambda post: rank.get(post["slug"], len(insurance_order)))
     if found:
         items = "".join(
             f'<a href="{post["url"]}"><p class="meta">{html.escape(post["read_time"])}</p>'
@@ -565,7 +578,13 @@ def category_page(slug: str, posts: list[dict]) -> str | None:
         listing = f'<div class="post-list">{items}</div>'
         if slug == "insurance":
             listing = (
-                '<div class="question" data-testid="term-importance">'
+                "<p>Life insurance pays if the insured person dies, or if a savings-style policy reaches its end date. "
+                "General insurance pays for a loss while that person is alive: a hospital bill, a vehicle, a house, or a trip. "
+                "Read the event that triggers the payout. That line tells you which kind of cover you are looking at.</p>"
+                "<p>The first guide is the map. The next one puts pure term, health, and endowment on the same ₹50,000 premium. "
+                "The last three are the menu notes: why pure term matters, why pure health matters, and why an endowment plan is a poor way to buy protection.</p>"
+                + listing
+                + '<div class="question" data-testid="term-importance">'
                 "<strong>Why pure term insurance matters.</strong> "
                 "If the earning person dies, the salary stops and the household bills do not. "
                 "A pure term plan pays a lump sum for that event and nothing if the person lives to the end. "
@@ -585,7 +604,6 @@ def category_page(slug: str, posts: list[dict]) -> str | None:
                 "If they leave early, they receive a surrender value, not the premiums back in full. "
                 '<a href="/insurance/why-avoid-endowment-plans">See ₹50,000 a year beside a ₹1 crore term sketch.</a>'
                 "</div>"
-                + listing
             )
         if slug == "bond-investing":
             listing += (

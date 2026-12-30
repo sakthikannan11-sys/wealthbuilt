@@ -13,7 +13,7 @@ sources:
   - "[AMFI fund categorisation](https://www.amfiindia.com/)"
 verify_before_publish:
   - "Large-cap as the top 100 companies by full market capitalisation, mid-cap as the next 150, small-cap as the rest"
-  - "Minimum equity percentages: about 80 percent for large, mid, and small-cap funds; 65 percent for flexi-cap; 75 percent for multi-cap with 25 percent in each size band"
+  - "Minimum equity percentages in the 26 February 2026 circular: 80 percent for large-cap; 65 percent for mid-cap and small-cap; 65 percent for flexi-cap; 75 percent for multi-cap with 25 percent in each size band"
   - "Large and mid-cap minimums of about 35 percent in each of those two bands"
 ---
 
@@ -43,13 +43,15 @@ A large company is not a promise of a higher return. A small company is not a pr
 
 ## The single-size funds
 
-For a fund that carries one size in its name, the usual SEBI minimum is **80 percent** of the portfolio in that size. **Verify before publish.**
+SEBI's circular of 26 February 2026 does not use one percentage for every size. A large-cap fund keeps at least **80 percent** in large-cap companies. A mid-cap fund and a small-cap fund keep at least **65 percent** in the named size. Older pages still say 80 percent for all three. **Verify before publish.**
 
 On **₹1,00,000**:
 
 - A large-cap fund must keep at least ₹1,00,000 × 80 percent = **₹80,000** in large-cap companies. At most **₹20,000** can sit outside that set.
-- A mid-cap fund must keep at least **₹80,000** in mid-cap companies.
-- A small-cap fund must keep at least **₹80,000** in small-cap companies.
+- A mid-cap fund must keep at least ₹1,00,000 × 65 percent = **₹65,000** in mid-cap companies. At most **₹35,000** can sit outside.
+- A small-cap fund must keep at least **₹65,000** in small-cap companies. At most **₹35,000** can sit outside.
+
+The other equity labels — focused, value, contra, dividend yield, sector, theme, and ELSS — are in [Types of equity mutual funds: the SEBI labels](/mutual-funds/types-of-equity-mutual-funds).
 
 A large and mid-cap fund is a blend with floors in both bands, often described as at least **35 percent** in large-cap and **35 percent** in mid-cap. On ₹1,00,000 that is at least **₹35,000** in each, so **₹70,000** is spoken for before the manager uses the rest. **Verify before publish.**
 
