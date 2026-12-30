@@ -172,7 +172,8 @@ h1, h2, h3 {
 
 .section h2 { font-size: 1.8rem; margin: 0 0 1rem; }
 
-.guide-group { margin: 0 0 1.6rem; }
+.guide-groups { display: grid; gap: 1.35rem; }
+.guide-group { margin: 0; }
 .guide-group h2, .guide-group h3 { font-size: 1.2rem; margin: 0 0 0.7rem; }
 
 .cards, .grid {
@@ -180,7 +181,7 @@ h1, h2, h3 {
   gap: 0.9rem;
 }
 
-.cards { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.cards { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 
 .grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 
@@ -191,6 +192,8 @@ h1, h2, h3 {
 .pillar:nth-child(2) { border-top-color: #c026d3; }
 .pillar:nth-child(3) { border-top-color: #4338ca; }
 .pillar:nth-child(4) { border-top-color: #f59e0b; }
+.pillar:nth-child(5) { border-top-color: #7c3aed; }
+.pillar:nth-child(6) { border-top-color: #c026d3; }
 
 .card, .post-list a, .empty {
   background: var(--bg-surface);

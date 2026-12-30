@@ -2,7 +2,7 @@
 
 Money rules, shown in rupees.
 
-Short playbooks on budgeting, fees, tax, and market mechanics. One worked rupee example in each guide.
+Short playbooks on budgeting, debt, insurance, investing, retirement, and tax. One worked rupee example in each guide.
 
 The public site is [wealthbuilt.vercel.app](https://wealthbuilt.vercel.app/). Guides are Markdown in `content/`. `python serve.py` turns them into the site. The end-to-end tests use Playwright and a page object model, in the same shape as Playwright-Framework-Testaidemo.
 

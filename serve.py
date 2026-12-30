@@ -29,7 +29,7 @@ PORT = 4173
 SITE_NAME = "Wealthbuilt"
 TAGLINE = "Money rules, shown in rupees."
 PROMISE = (
-    "Short playbooks on budgeting, fees, tax, and market mechanics. "
+    "Short playbooks on budgeting, debt, insurance, investing, retirement, and tax. "
     "One worked rupee example in each guide."
 )
 PUBLIC_ORIGIN = "https://wealthbuilt.vercel.app"
@@ -47,6 +47,21 @@ CATEGORIES = [
     ("tax-planning", "Tax Planning"),
 ]
 CATEGORY_NAMES = dict(CATEGORIES)
+CATEGORY_BLURBS = {
+    "budgeting": "From a CTC to the rupees left to assign.",
+    "debt-management": "Interest and GST when a card balance stays unpaid.",
+    "insurance": "Life cover, health cover, and an endowment plan on the same premium.",
+    "investments": "Mutual funds, a share trade, post office schemes, and bonds.",
+    "mutual-funds": "Directory labels, debt funds, equity funds, and the size-band rule.",
+    "stock-investing": "What a delivery trade costs when the price does not move.",
+    "post-office": "India Post schemes, and what ₹1 lakh earns.",
+    "bond-investing": "Bond types, what ₹1 lakh earns, and a sample filter.",
+    "retirement": "Today's spending grown forward, then turned into a corpus.",
+    "tax-planning": "One salary, one tax year, from gross pay to cess.",
+}
+NESTED_GUIDES = {
+    "investments": ("mutual-funds", "stock-investing", "post-office", "bond-investing"),
+}
 MENU_CHILDREN = {
     "investments": [
         ("/investments", "Overview"),
@@ -436,16 +451,22 @@ def home(posts: list[dict]) -> str:
     start = "".join(blocks)
     counts = []
     for slug, name in CATEGORIES:
-        count = sum(1 for post in posts if post["category_slug"] == slug)
+        folders = NESTED_GUIDES.get(slug, (slug,))
+        count = sum(1 for post in posts if post["category_slug"] in folders)
         label = "1 guide" if count == 1 else f"{count} guides"
+        blurb = CATEGORY_BLURBS.get(slug, "")
         counts.append(
-            f'<a class="card" href="/{slug}" data-testid="category-card-{slug}"><p class="meta">{label}</p><h3>{html.escape(name)}</h3></a>'
+            f'<a class="card" href="/{slug}" data-testid="category-card-{slug}">'
+            f'<p class="meta">{label}</p><h3>{html.escape(name)}</h3>'
+            f"<p>{html.escape(blurb)}</p></a>"
         )
     pillars = """
-      <a class="card pillar" href="/budgeting" data-testid="pillar-budgeting"><p class="meta">Budgeting</p><h3>Where the salary actually goes</h3><p>From CTC to the rupees you can assign.</p></a>
-      <a class="card pillar" href="/debt-management" data-testid="pillar-fees"><p class="meta">Fees</p><h3>What a charge adds</h3><p>Interest, expense ratios, and the rupees they take.</p></a>
-      <a class="card pillar" href="/tax-planning" data-testid="pillar-tax"><p class="meta">Tax</p><h3>From gross pay to cess</h3><p>One tax year, shown as a sum you can check.</p></a>
-      <a class="card pillar" href="/stock-investing" data-testid="pillar-markets"><p class="meta">Market mechanics</p><h3>How a trade is settled</h3><p>Orders, charges, and what reaches your account.</p></a>
+      <a class="card pillar" href="/budgeting" data-testid="pillar-budgeting"><p class="meta">Budgeting</p><h3>Where the salary actually goes</h3><p>From a CTC to the rupees left to assign.</p></a>
+      <a class="card pillar" href="/debt-management" data-testid="pillar-debt"><p class="meta">Debt Management</p><h3>What a month on a card adds</h3><p>Interest and GST when a balance stays unpaid.</p></a>
+      <a class="card pillar" href="/insurance" data-testid="pillar-insurance"><p class="meta">Insurance</p><h3>What each policy pays</h3><p>Life cover, health cover, and an endowment plan on the same premium.</p></a>
+      <a class="card pillar" href="/investments" data-testid="pillar-investments"><p class="meta">Investments</p><h3>Labels, charges, and what ₹1 lakh earns</h3><p>Mutual funds, a share trade, post office schemes, and bonds.</p></a>
+      <a class="card pillar" href="/retirement" data-testid="pillar-retirement"><p class="meta">Retirement</p><h3>A corpus from one year of spending</h3><p>Today's expenses, grown forward, then multiplied.</p></a>
+      <a class="card pillar" href="/tax-planning" data-testid="pillar-tax"><p class="meta">Tax Planning</p><h3>From gross pay to cess</h3><p>One salary, one tax year, shown as a sum.</p></a>
     """
     body = f"""
     <section class="hero wrap" data-testid="hero">
@@ -454,12 +475,12 @@ def home(posts: list[dict]) -> str:
       <p class="lede">{html.escape(PROMISE)}</p>
     </section>
     <section class="section wrap">
-      <h2>Four kinds of guide</h2>
+      <h2>The sections</h2>
       <div class="grid pillars">{pillars}</div>
     </section>
     <section class="section wrap">
       <h2>Start Here: Essential Guides</h2>
-      <div class="cards">{start}</div>
+      <div class="guide-groups">{start}</div>
     </section>
     <section class="section wrap">
       <h2>Categories</h2>
@@ -626,6 +647,13 @@ def category_page(slug: str, posts: list[dict]) -> str | None:
             )
     else:
         listing = '<p class="empty" data-testid="category-empty">No guide is filed here yet. The Start Here set is the place to begin.</p>'
+        if slug == "investments":
+            links = "".join(
+                f'<a href="{href}"><p class="meta">Section</p><h3>{html.escape(label)}</h3></a>'
+                for href, label in MENU_CHILDREN["investments"]
+                if href != "/investments"
+            )
+            listing += f'<div class="post-list">{links}</div>'
     body = f'<article class="article"><p class="eyebrow">{html.escape(name)}</p><h1>{html.escape(name)}</h1>{listing}</article>'
     return page(name, body, posts, current=slug)
 
