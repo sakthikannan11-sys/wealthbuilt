@@ -16,7 +16,8 @@ verify_before_publish:
   - "Floors in the 26 February 2026 circular: large-cap 80 percent; mid-cap and small-cap 65 percent; large and mid-cap 35 percent in each; multi-cap 25 percent in each size; flexi-cap 65 percent equity"
   - "Strategy floors of 80 percent equity for dividend yield, value, contra, and focused funds, and a 30-stock cap on focused funds"
   - "Sectoral and thematic floors of 80 percent, and the portfolio-overlap cap of 50 percent"
-  - "ELSS floor of 80 percent equity, the 3-year lock-in under the Equity Linked Savings Scheme, 2005, and that the old-regime deduction does not exist in the new regime"
+  - "ELSS floor of 80 percent equity and a 3-year lock-in under the Equity Linked Savings Scheme, 2005"
+  - "Index funds and ETFs must keep at least 95 percent in the securities of the index they track"
 ---
 
 An equity fund buys shares. SEBI's circular of 26 February 2026 lists **13** equity categories. The extra word in the name is a floor: which companies, how many stocks, which strategy, or a lock-in. Size is a rank on the market-cap list. It is not a forecast of the return.
@@ -81,7 +82,7 @@ One sector can fall while the rest of the market does not. The 80 percent floor 
 
 **ELSS** (equity linked savings scheme) keeps at least 80 percent, **₹80,000**, in shares, and the investment is locked for **3 years** under the Equity Linked Savings Scheme, 2005. The old tax regime has used this lock-in for a deduction often capped at ₹1,50,000 in a tax year. The new regime does not give that deduction. The lock-in stays either way. The rupee sketch of the lock, next to an open-ended fund, is in [Types of mutual funds: asset, structure, and goal](/mutual-funds/types-of-mutual-funds).
 
-**Index funds and ETFs** are not one of the 13 rows. They copy a published index. An index fund is bought from the fund house. An ETF is bought on the exchange. The manager's job is to keep the fund close to the index. An active fund in the 13 rows is the other job: a person chooses the shares inside the category floor. The cost of that choice is the subject of [What an expense ratio costs a 10-year SIP](/mutual-funds/expense-ratio-10-year-sip).
+**Index funds and ETFs** are not one of the 13 rows. They copy a published index. The same circular requires at least 95 percent of the assets, **₹95,000** of ₹1,00,000, to be securities of that index. An index fund is bought from the fund house. An ETF is bought on the exchange. An active fund in the 13 rows is the other job: a person chooses the shares inside the category floor. The cost of that choice is the subject of [What an expense ratio costs a 10-year SIP](/mutual-funds/expense-ratio-10-year-sip).
 
 The part of the ₹1,00,000 that is outside the equity floor may sit in shares, money-market instruments, other liquid holdings, gold and silver instruments SEBI has allowed, or InvITs, inside the ceilings in the regulations. **Verify before publish** what a given scheme document actually permits.
 

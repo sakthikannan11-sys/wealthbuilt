@@ -9,15 +9,17 @@ description: "How Indian mutual funds are grouped by what they buy, when you can
 reader_question: "The names say equity, open-ended, ELSS, and index. Which word actually changes the fund?"
 draft: false
 sources:
+  - "[SEBI circular, 26 February 2026, categorisation of mutual fund schemes](https://www.sebi.gov.in/sebi_data/attachdocs/feb-2026/1772079826878.pdf)"
   - "[AMFI — Types of Mutual Fund Schemes](https://www.amfiindia.com/investor/knowledge-center-info?zoneName=TypesOfMutualFundSchemes)"
-  - "[SEBI](https://www.sebi.gov.in/)"
 verify_before_publish:
   - "Open-ended funds buy and redeem on business days at NAV; close-ended funds have a fixed maturity and are listed; interval funds open only in announced windows, with AMFI describing a minimum 2-day window and at least 15 days between windows"
-  - "Liquid funds often hold paper maturing within 91 days; money-market funds often go out to about 1 year"
-  - "Hybrid equity bands often cited as 10–25 percent conservative, 40–60 percent balanced, and 65–80 percent aggressive"
-  - "ELSS minimum of about 80 percent in equity and a 3-year lock-in"
+  - "Liquid funds hold paper maturing within 91 days; money-market funds go out to about 1 year"
+  - "Hybrid bands in the 26 February 2026 circular: conservative equity 10–25 percent and debt 75–90 percent; balanced equity and debt each 40–60 percent with no arbitrage; aggressive equity 65–80 percent and debt 20–35 percent"
+  - "Multi-asset minimum of 10 percent in each of three asset classes; arbitrage minimum 65 percent in equity, with debt limited to government securities under 1 year and repos of government bonds"
+  - "ELSS minimum of 80 percent in equity and a 3-year lock-in under the Equity Linked Savings Scheme, 2005"
+  - "Solution-oriented schemes discontinued from 26 February 2026, with existing schemes closed to new subscriptions and merged after SEBI approval"
+  - "Index funds and ETFs, and fund-of-funds, minimum of 95 percent in the tracked index or the underlying fund"
   - "Old-regime deduction often capped at ₹1,50,000; the new regime does not give that deduction; the section number in the Income-tax Act, 2025"
-  - "Solution-oriented lock-in of 5 years, or until retirement age or the child reaches majority, whichever the scheme uses"
 ---
 
 A mutual fund is a portfolio with a written job. In India the job is usually described three ways: what the fund is allowed to buy, when you can put money in or take it out, and whether the scheme is built around a tax rule, a milestone, or an index.
@@ -30,7 +32,7 @@ This guide reads those labels on ₹1,00,000. It does not name a scheme.
 2. What the fund buys
 3. When you can enter or leave
 4. Goal, lock-in, and passive funds
-5. ₹1,00,000 in three structures
+5. ₹1,00,000 in an open-ended fund and an ELSS
 6. Where to confirm the label
 
 ## Three ways to sort the same fund
@@ -47,14 +49,15 @@ The size bands inside equity — large, mid, small, flexi, and multi-cap — are
 
 **Money-market and other very short debt funds** are the cash end of debt. Overnight funds hold paper that matures the next business day. Liquid funds are usually limited to instruments maturing within 91 days. A money-market fund can go further out, often up to about a year. **Verify before publish.** These funds are a place to park rupees for a short spell. A longer holding is a different category, with a different maturity rule.
 
-**Hybrid funds** hold shares and debt in one scheme. The mix is a band, not a monthly guess. The bands often cited are:
+**Hybrid funds** hold shares and debt in one scheme. The February 2026 circular sets these bands. On **₹1,00,000**:
 
-- **Conservative hybrid:** about 10 to 25 percent in shares. On ₹1,00,000 that is **₹10,000 to ₹25,000** in shares, and the rest in debt.
-- **Balanced hybrid:** about 40 to 60 percent in shares, so **₹40,000 to ₹60,000**.
-- **Aggressive hybrid:** about 65 to 80 percent in shares, so **₹65,000 to ₹80,000**.
-- **Balanced advantage or dynamic asset allocation:** the share of equity is allowed to move. The factsheet says how.
-
-**Verify before publish** those bands against the current SEBI circular. A multi-asset fund holds at least three kinds of asset, often with a minimum in each. An arbitrage fund uses the price gap between the cash market and the futures market. The name still needs the factsheet.
+- **Conservative hybrid:** 10 to 25 percent in shares, so **₹10,000 to ₹25,000**, and 75 to 90 percent in debt, so **₹75,000 to ₹90,000**.
+- **Balanced hybrid:** 40 to 60 percent in shares and 40 to 60 percent in debt. Arbitrage is not permitted in this row.
+- **Aggressive hybrid:** 65 to 80 percent in shares, so **₹65,000 to ₹80,000**, and 20 to 35 percent in debt, so **₹20,000 to ₹35,000**.
+- **Dynamic asset allocation:** the share of equity and debt is managed inside the scheme. Older pages call this a balanced-advantage fund.
+- **Multi-asset:** at least three asset classes, with at least 10 percent, **₹10,000**, in each.
+- **Arbitrage:** at least 65 percent, **₹65,000**, in equity and equity-related instruments. Debt is limited to government securities maturing in under a year, and to repos of government bonds.
+- **Equity savings:** at least 65 percent in equity and equity-related instruments, net equity of 15 to 40 percent, and at least 10 percent, **₹10,000**, in debt.
 
 ## When you can enter or leave
 
@@ -70,21 +73,22 @@ Some schemes also offer a growth option and an IDCW option (income distribution 
 
 ## Goal, lock-in, and passive funds
 
-**ELSS** (equity linked savings scheme) is an equity fund with a 3-year lock-in. The usual equity minimum is about 80 percent. On ₹1,00,000 that floor is **₹80,000** in shares. Under the old tax regime this lock-in has been used for a deduction often capped at **₹1,50,000** of eligible investments in a tax year. The new regime does not give that deduction. The section number under the Income-tax Act, 2025 needs a check. **Verify before publish.** The lock-in is part of the scheme even when the deduction is zero.
+**ELSS** (equity linked savings scheme) is an equity fund with a 3-year lock-in under the Equity Linked Savings Scheme, 2005. The equity minimum is 80 percent. On ₹1,00,000 that floor is **₹80,000** in shares. Under the old tax regime this lock-in has been used for a deduction often capped at **₹1,50,000** of eligible investments in a tax year. The new regime does not give that deduction. The section number under the Income-tax Act, 2025 needs a check. **Verify before publish.** The lock-in is part of the scheme even when the deduction is zero.
 
-**Solution-oriented funds** are built around a milestone, usually retirement or a child's future. The usual lock-in is 5 years, or until retirement age, or until the child reaches majority, whichever clock the scheme uses. **Verify before publish.** The milestone explains the lock. It does not promise the goal will be funded.
+**Solution-oriented schemes**, the old retirement and children's rows, are discontinued from 26 February 2026. Existing schemes stop taking new subscriptions from that date and are to be merged into a scheme with a similar mix and risk, after SEBI's approval. The old 5-year lock is not a category you can newly buy under this circular.
 
-**Passive funds** copy an index. An index fund is bought from the fund house. An ETF (exchange traded fund) is bought and sold on the exchange. In both, the holdings follow the benchmark. The manager's job is to keep the tracking gap small. Active funds are the other job: a manager chooses what to hold. The choice of active or passive is a method. It is not a return.
+**Life cycle funds** are the goal-based row that remains. The scheme follows a glide path across equity, debt, and the other assets named in the circular, toward a stated maturity. The factsheet states the path.
 
-**Other shelves** show up beside these. A fund of funds buys other schemes, so costs can stack; the expense-ratio guide is the place for that arithmetic. A gold or commodity fund holds the commodity or a related instrument. An overseas fund holds foreign securities, so the rupee result also moves with the currency. Read the factsheet for the thing that is actually owned.
+**Passive funds** copy an index. An index fund is bought from the fund house. An ETF is bought on the exchange. The circular requires at least 95 percent of the assets, **₹95,000** of ₹1,00,000, to be securities of the index being tracked. A fund of funds must keep at least **₹95,000** in the underlying fund. Active funds are the other job: a manager chooses what to hold inside a category floor.
 
-## ₹1,00,000 in three structures
+Foreign securities are not a separate asset class in this circular. A scheme that holds them still has to fit one of the rows above.
 
-Put **₹1,00,000** into an open-ended fund, **₹1,00,000** into an ELSS, and **₹1,00,000** into a solution-oriented fund on the same day. The sketch uses **₹3,00,000** in total. Assume the NAV does not move, so the only thing on display is the lock. A real NAV will be higher or lower. This is not three schemes to buy.
+## ₹1,00,000 in an open-ended fund and an ELSS
 
-- **Year 1.** The open-ended fund can be redeemed. The request, at a flat NAV, is for **₹1,00,000**. The ELSS is inside its 3-year lock. The solution-oriented fund is inside its lock, taken here as 5 years. Cash the fund house will return in this sketch: **₹1,00,000**. Still locked: **₹2,00,000**.
-- **After 3 years.** The ELSS lock ends, so that **₹1,00,000** can be redeemed. A flat 5-year solution-oriented lock still has **2 years** left. Open-ended money was available the whole time.
-- **After 5 years.** The solution-oriented lock in this sketch ends. If the scheme instead uses retirement age, or the child reaching majority, that earlier date is the one that opens the door.
+Put **₹1,00,000** into an open-ended fund and **₹1,00,000** into an ELSS on the same day. The sketch uses **₹2,00,000** in total. Assume the NAV does not move, so the only thing on display is the lock. A real NAV will be higher or lower. This is not two schemes to buy.
+
+- **Year 1.** The open-ended fund can be redeemed. The request, at a flat NAV, is for **₹1,00,000**. The ELSS is inside its 3-year lock. Cash the fund house will return in this sketch: **₹1,00,000**. Still locked: **₹1,00,000**.
+- **After 3 years.** The ELSS lock ends, so that second **₹1,00,000** can be redeemed. Open-ended money was available the whole time.
 
 Inside the ELSS ₹1,00,000, the equity floor is ₹1,00,000 × 80 percent = **₹80,000**. The other **₹20,000** can sit outside shares, within the scheme rules.
 

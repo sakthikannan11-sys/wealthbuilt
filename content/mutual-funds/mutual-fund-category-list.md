@@ -58,7 +58,7 @@ Inside equity, the name tells you the size of company, or the style.
 - **Large and mid-cap** must hold a set share in each of those two bands.
 - **Flexi cap** may move across company sizes. The manager chooses the mix inside the equity rule.
 - **Multi-cap** must hold a minimum share in large, mid, and small companies at the same time. It is not free to sit only in large companies.
-- **Index funds** follow a published index instead of a manager picking stocks one by one.
+- **Index funds** follow a published index. SEBI's circular of 26 February 2026 requires at least 95 percent of the assets to be securities of that index.
 - **ELSS** is an equity fund with a lock-in, used in the old tax regime as a tax-saving option. The lock-in is part of the product, not a bonus.
 - **Focused** funds hold a smaller list of stocks than a broad fund.
 - **Value, contra, and dividend yield** are style labels. They still hold shares. The style is how those shares are chosen.

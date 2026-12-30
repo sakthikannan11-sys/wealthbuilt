@@ -9,7 +9,7 @@ description: "How SEBI's size bands force a ₹1,00,000 portfolio to look differ
 reader_question: "If both funds buy shares, why can't a flexi-cap fund and a multi-cap fund hold the same mix?"
 draft: false
 sources:
-  - "[SEBI](https://www.sebi.gov.in/)"
+  - "[SEBI circular, 26 February 2026, categorisation of mutual fund schemes](https://www.sebi.gov.in/sebi_data/attachdocs/feb-2026/1772079826878.pdf)"
   - "[AMFI fund categorisation](https://www.amfiindia.com/)"
 verify_before_publish:
   - "Large-cap as the top 100 companies by full market capitalisation, mid-cap as the next 150, small-cap as the rest"
