@@ -93,10 +93,10 @@ GUIDE_GROUP_FOR = {
     "debt-management": "Debt Management",
     "insurance": "Insurance",
     "investments": "Investments",
-    "mutual-funds": "Investments",
-    "stock-investing": "Investments",
-    "post-office": "Investments",
-    "bond-investing": "Investments",
+    "mutual-funds": "Mutual Funds",
+    "stock-investing": "Stock Investing",
+    "post-office": "Post Office Schemes",
+    "bond-investing": "Bond Investing",
     "retirement": "Retirement",
     "tax-planning": "Tax Planning",
 }
@@ -397,6 +397,18 @@ def start_here_groups(posts: list[dict]) -> list[tuple[str, list[dict]]]:
             groups[-1][1].append(post)
         else:
             groups.append((name, [post]))
+    bond_filter = {
+        "slug": "filter-a-bond-list",
+        "url": "/bond-investing/filter-a-bond-list",
+        "category": "Bond Investing",
+        "category_slug": "bond-investing",
+        "title": "Filter a sample bond list",
+        "description": "Yield, time left, payment frequency, security, rating, and redemption, on sample rows.",
+        "read_time": "Practice screen",
+    }
+    for name, group in groups:
+        if name == "Bond Investing":
+            group.append(bond_filter)
     return groups
 
 
@@ -412,18 +424,14 @@ def card(post: dict, number: int | None = None) -> str:
 
 
 def home(posts: list[dict]) -> str:
-    number = 1
     blocks = []
     for name, group in start_here_groups(posts):
-        cards = []
-        for post in group:
-            cards.append(card(post, number))
-            number += 1
+        cards = "".join(card(post) for post in group)
         slug = name.lower().replace(" ", "-")
         blocks.append(
             f'<section class="guide-group" data-testid="start-group-{slug}">'
             f"<h3>{html.escape(name)}</h3>"
-            f'<div class="cards">{"".join(cards)}</div></section>'
+            f'<div class="cards">{cards}</div></section>'
         )
     start = "".join(blocks)
     counts = []
@@ -483,9 +491,13 @@ def bond_filter_page(posts: list[dict]) -> str:
       <p>Within one group, a selected chip keeps rows that match any selected chip. Groups combine, so a row must pass every group you have touched. A yield under 6 percent stays visible only when no yield chip is on.</p>
       <div class="bond-tool" data-testid="bond-filter">
         <form class="bond-filters" id="bond-filters">
-          <label class="bond-search">Search sample rows
-            <input id="bond-query" data-testid="bond-query" type="search" placeholder="Issuer name or sample code">
-          </label>
+          <div class="bond-filter-head">
+            <label class="bond-search">Search sample rows
+              <input id="bond-query" data-testid="bond-query" type="search" placeholder="Issuer name or sample code">
+            </label>
+            <button type="button" id="bond-clear" class="text-button">Clear filters</button>
+          </div>
+          <div class="bond-filter-grid">
           <fieldset>
             <legend>Yield (% return)</legend>
             <p class="filter-note">The indicated yield on the row.</p>
@@ -541,7 +553,7 @@ def bond_filter_page(posts: list[dict]) -> str:
               <button type="button" data-value="staggered">Staggered / partial</button>
             </div>
           </fieldset>
-          <button type="button" id="bond-clear" class="text-button">Clear filters</button>
+          </div>
         </form>
         <div>
           <p id="bond-count" class="meta" data-testid="bond-count"></p>
@@ -643,30 +655,26 @@ def post_page(category_slug: str, slug: str, posts: list[dict]) -> str | None:
 
 
 def start_here(posts: list[dict]) -> str:
-    groups = start_here_groups(posts)
-    total = sum(len(group) for _, group in groups)
-    number = 1
     sections = []
-    for name, group in groups:
-        items = []
-        for post in group:
-            items.append(
-                f'<li value="{number}"><a href="{post["url"]}">{html.escape(post["title"])}</a>'
-                f" — {html.escape(post['category'])}</li>"
-            )
-            number += 1
+    for name, group in start_here_groups(posts):
+        items = "".join(
+            f'<li><a href="{post["url"]}">{html.escape(post["title"])}</a>'
+            f" — {html.escape(post['category'])}</li>"
+            for post in group
+        )
         slug = name.lower().replace(" ", "-")
         sections.append(
             f'<section class="guide-group" data-testid="start-group-{slug}">'
-            f"<h2>{html.escape(name)}</h2><ol>{''.join(items)}</ol></section>"
+            f"<h2>{html.escape(name)}</h2><ul>{items}</ul></section>"
         )
     article = (
         '<article class="article">'
         "<h1>Start Here: Essential Guides</h1>"
-        f"<p>Read these {total} in menu order: Budgeting, Debt Management, Insurance "
-        "(life and general cover, the same premium used three ways, pure term, health, and endowment), "
-        "Investments (mutual funds, stock investing, post office schemes, and bonds), "
-        "Retirement, and Tax Planning. Each one has a worked rupee example.</p>"
+        "<p>Read these in menu order. Budgeting and debt come first. "
+        "Insurance covers life and general cover, the same premium used three ways, pure term, health, and endowment. "
+        "Mutual funds cover the directory, the asset-structure-goal map, the debt labels, the equity labels, and the size-band rule. "
+        "Stock investing, post office schemes, and bond investing follow, including the sample bond filter. "
+        "Retirement and tax planning close the list. Each guide has a worked rupee example.</p>"
         f"{''.join(sections)}"
         "</article>"
     )
