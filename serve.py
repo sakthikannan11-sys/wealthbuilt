@@ -61,6 +61,18 @@ TOP_NAV = [
     for item in CATEGORIES
     if item[0] not in ("mutual-funds", "stock-investing", "post-office", "bond-investing")
 ]
+START_HERE = [
+    ("from-ctc-to-the-money-you-can-assign", "budgeting"),
+    ("credit-card-interest-one-month", "debt-management"),
+    ("expense-ratio-10-year-sip", "mutual-funds"),
+    ("mutual-fund-category-list", "mutual-funds"),
+    ("large-mid-small-flexi-multicap", "mutual-funds"),
+    ("delivery-trade-charges", "stock-investing"),
+    ("post-office-savings-schemes", "post-office"),
+    ("types-of-bonds-in-india", "bond-investing"),
+    ("what-one-lakh-earns-in-three-bonds", "bond-investing"),
+    ("salary-tax-tax-year-2026-27", "tax-planning"),
+]
 
 DISCLAIMER = (
     "Educational content only. Not a SEBI-registered investment advisor, "
@@ -311,7 +323,6 @@ def page(title: str, body: str, posts: list[dict], current: str = "") -> str:
       <ul class="footer-links">
         <li><a href="/" data-testid="footer-home">Home</a></li>
         <li><a href="/tags" data-testid="footer-tags">Tags</a></li>
-        <li><a href="/rss.xml" data-testid="footer-rss">RSS</a></li>
         <li><a href="/sitemap" data-testid="footer-sitemap">Sitemap</a></li>
       </ul>
       <p class="disclaimer">{html.escape(DISCLAIMER)}</p>
@@ -334,6 +345,15 @@ def page(title: str, body: str, posts: list[dict], current: str = "") -> str:
 </html>"""
 
 
+def start_here_posts(posts: list[dict]) -> list[dict]:
+    ordered = []
+    for slug, folder in START_HERE:
+        match = next((post for post in posts if post["slug"] == slug and post["category_slug"] == folder), None)
+        if match:
+            ordered.append(match)
+    return ordered
+
+
 def card(post: dict, number: int | None = None) -> str:
     badge = f'<span class="num">{number}</span>' if number else ""
     meta = " · ".join(part for part in (post["category"], post["read_time"]) if part)
@@ -346,17 +366,7 @@ def card(post: dict, number: int | None = None) -> str:
 
 
 def home(posts: list[dict]) -> str:
-    ordered = []
-    for slug, folder in (
-        ("from-ctc-to-the-money-you-can-assign", "budgeting"),
-        ("credit-card-interest-one-month", "debt-management"),
-        ("expense-ratio-10-year-sip", "mutual-funds"),
-        ("delivery-trade-charges", "stock-investing"),
-        ("salary-tax-tax-year-2026-27", "tax-planning"),
-    ):
-        match = next((post for post in posts if post["slug"] == slug and post["category_slug"] == folder), None)
-        if match:
-            ordered.append(match)
+    ordered = start_here_posts(posts)
     start = "".join(card(post, index) for index, post in enumerate(ordered, start=1))
     counts = []
     for slug, name in CATEGORIES:
@@ -498,6 +508,30 @@ def category_page(slug: str, posts: list[dict]) -> str | None:
             for post in found
         )
         listing = f'<div class="post-list">{items}</div>'
+        if slug == "insurance":
+            listing = (
+                '<div class="question" data-testid="term-importance">'
+                "<strong>Why pure term insurance matters.</strong> "
+                "If the earning person dies, the salary stops and the household bills do not. "
+                "A pure term plan pays a lump sum for that event and nothing if the person lives to the end. "
+                "A savings-style life policy spends most of the premium on a maturity cheque, so the death cover is much smaller for the same money. "
+                '<a href="/insurance/why-pure-term-insurance-matters">See the rupee comparison.</a>'
+                "</div>"
+                '<div class="question" data-testid="health-importance">'
+                "<strong>Why pure health insurance matters.</strong> "
+                "A hospital bill arrives while you are alive. A term plan pays nothing for that bill, because nobody has died. "
+                "A pure health policy pays covered treatment up to the sum insured and pays nothing back if the year passes with no claim. "
+                '<a href="/insurance/why-pure-health-insurance-matters">See one hospital bill in rupees.</a>'
+                "</div>"
+                '<div class="question" data-testid="endowment-avoid">'
+                "<strong>Why an endowment plan is a poor way to buy protection.</strong> "
+                "The same premium buys a small death cover because most of it is locked into a maturity cheque. "
+                "If the earning person dies, the family receives that small cover, not the large lump sum a pure term plan prices. "
+                "If they leave early, they receive a surrender value, not the premiums back in full. "
+                '<a href="/insurance/why-avoid-endowment-plans">See ₹50,000 a year beside a ₹1 crore term sketch.</a>'
+                "</div>"
+                + listing
+            )
         if slug == "bond-investing":
             listing += (
                 '<div class="post-list"><a href="/bond-investing/filter-a-bond-list" data-testid="bond-filter-link">'
@@ -536,9 +570,21 @@ def post_page(category_slug: str, slug: str, posts: list[dict]) -> str | None:
 
 
 def start_here(posts: list[dict]) -> str:
-    meta, body = load_page("start-here/index.md")
-    article = f'<article class="article">{render_markdown(body)}</article>'
-    return page(meta.get("title") or "Start Here", article, posts)
+    ordered = start_here_posts(posts)
+    items = "".join(
+        f'<li><a href="{post["url"]}">{html.escape(post["title"])}</a> — {html.escape(post["category"])}</li>'
+        for post in ordered
+    )
+    article = (
+        '<article class="article">'
+        "<h1>Start Here: Essential Guides</h1>"
+        f"<p>Read these {len(ordered)} in order. The first guides find the money you can assign. "
+        "The investment guides then show fund labels, a share trade, post office schemes, and bonds. "
+        "Each one has a worked rupee example.</p>"
+        f"<ol>{items}</ol>"
+        "</article>"
+    )
+    return page("Start Here: Essential Guides", article, posts)
 
 
 def tags_page(posts: list[dict]) -> str:
