@@ -6,7 +6,7 @@ test.describe('home', () => {
     await homePage.open();
     await homePage.expectGuideListed(ctcGuide);
     await homePage.expectCategory('budgeting', '1 guide');
-    await homePage.expectCategory('estate-planning', '0 guides');
+    await homePage.expectCategory('investments', '0 guides');
   });
 
   test('opens a guide from Start Here', async ({ homePage, guidePage }) => {

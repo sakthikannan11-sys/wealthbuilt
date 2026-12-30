@@ -37,15 +37,30 @@ PUBLIC_ORIGIN = "https://wealthbuilt.vercel.app"
 CATEGORIES = [
     ("budgeting", "Budgeting"),
     ("debt-management", "Debt Management"),
-    ("estate-planning", "Estate Planning"),
     ("insurance", "Insurance"),
     ("investments", "Investments"),
     ("mutual-funds", "Mutual Funds"),
     ("stock-investing", "Stock Investing"),
+    ("post-office", "Post Office Schemes"),
+    ("bond-investing", "Bond Investing"),
     ("retirement", "Retirement"),
     ("tax-planning", "Tax Planning"),
 ]
 CATEGORY_NAMES = dict(CATEGORIES)
+MENU_CHILDREN = {
+    "investments": [
+        ("investments", "Overview"),
+        ("mutual-funds", "Mutual Funds"),
+        ("stock-investing", "Stock Investing"),
+        ("post-office", "Post Office Schemes"),
+        ("bond-investing", "Bond Investing"),
+    ]
+}
+TOP_NAV = [
+    item
+    for item in CATEGORIES
+    if item[0] not in ("mutual-funds", "stock-investing", "post-office", "bond-investing")
+]
 
 DISCLAIMER = (
     "Educational content only. Not a SEBI-registered investment advisor, "
@@ -234,12 +249,31 @@ def load_page(relative: str) -> tuple[dict, str]:
     return meta, body
 
 
+def nav_link(slug: str, name: str, current: str) -> str:
+    current_attr = ' aria-current="page"' if current == slug else ""
+    return f'<a href="/{slug}" data-testid="nav-{slug}"{current_attr}>{html.escape(name)}</a>'
+
+
+def navigation(current: str) -> str:
+    items = ['<a href="/start-here" data-testid="nav-start-here">Start Here</a>']
+    for slug, name in TOP_NAV:
+        children = MENU_CHILDREN.get(slug)
+        if not children:
+            items.append(nav_link(slug, name, current))
+            continue
+        open_class = " current" if current in {child for child, _label in children} else ""
+        links = "".join(nav_link(child, label, current) for child, label in children)
+        items.append(
+            f'<details class="nav-drop{open_class}">'
+            f'<summary data-testid="nav-{slug}-menu">{html.escape(name)}</summary>'
+            f'<div class="nav-drop-panel">{links}</div>'
+            f"</details>"
+        )
+    return "".join(items)
+
+
 def page(title: str, body: str, posts: list[dict], current: str = "") -> str:
-    nav = ['<a href="/start-here" data-testid="nav-start-here">Start Here</a>']
-    nav.extend(
-        f'<a href="/{slug}" data-testid="nav-{slug}"{" aria-current=\"page\"" if current == slug else ""}>{name}</a>'
-        for slug, name in CATEGORIES
-    )
+    nav = navigation(current)
     index = [
         {
             "title": post["title"],
@@ -358,6 +392,100 @@ def home(posts: list[dict]) -> str:
     return page(TAGLINE.rstrip("."), body, posts)
 
 
+SAMPLE_BONDS = [
+    {"name": "Sample 91-day treasury bill", "isin": "SAMPLE-TBILL-91", "yield": 5.95, "years": 0.25, "frequency": "cumulative", "security": "unsecured", "rating": "Sovereign", "redemption": "maturity"},
+    {"name": "Sample 10-year government bond", "isin": "SAMPLE-GSEC-10", "yield": 7.28, "years": 10, "frequency": "semi", "security": "unsecured", "rating": "Sovereign", "redemption": "maturity"},
+    {"name": "Sample state development loan", "isin": "SAMPLE-SDL-8", "yield": 7.45, "years": 8, "frequency": "semi", "security": "unsecured", "rating": "Sovereign", "redemption": "maturity"},
+    {"name": "Sample RBI floating-rate bond", "isin": "SAMPLE-FRSB-7", "yield": 8.05, "years": 7, "frequency": "semi", "security": "unsecured", "rating": "Sovereign", "redemption": "maturity"},
+    {"name": "Sample AAA PSU bond", "isin": "SAMPLE-PSU-AAA", "yield": 8.6, "years": 3, "frequency": "annual", "security": "secured", "rating": "AAA", "redemption": "maturity"},
+    {"name": "Sample AA company bond", "isin": "SAMPLE-CORP-AA", "yield": 9.2, "years": 2, "frequency": "quarterly", "security": "secured", "rating": "AA", "redemption": "maturity"},
+    {"name": "Sample municipal bond", "isin": "SAMPLE-MUNI-6", "yield": 8.15, "years": 6, "frequency": "semi", "security": "secured", "rating": "AA", "redemption": "staggered"},
+    {"name": "Sample A-rated NBFC bond", "isin": "SAMPLE-NBFC-A", "yield": 11.0, "years": 2.5, "frequency": "monthly", "security": "secured", "rating": "A", "redemption": "staggered"},
+    {"name": "Sample BBB company bond", "isin": "SAMPLE-CORP-BBB", "yield": 12.5, "years": 4, "frequency": "annual", "security": "unsecured", "rating": "BBB", "redemption": "maturity"},
+    {"name": "Sample 54EC capital-gains bond", "isin": "SAMPLE-54EC-5", "yield": 5.25, "years": 5, "frequency": "annual", "security": "secured", "rating": "AAA", "redemption": "maturity"},
+]
+
+
+def bond_filter_page(posts: list[dict]) -> str:
+    body = f"""
+    <article class="article article-wide">
+      <p class="eyebrow">Bond Investing</p>
+      <h1>Filter a bond list</h1>
+      <p class="lede">These are sample rows, not live offers and not bonds to buy. Yields are the late-December 2026 teaching figures from the other bond guides. <strong>Verify before publish.</strong></p>
+      <p>Within one group, a selected chip keeps rows that match any selected chip. Groups combine, so a row must pass every group you have touched. A yield under 6 percent stays visible only when no yield chip is on.</p>
+      <div class="bond-tool" data-testid="bond-filter">
+        <form class="bond-filters" id="bond-filters">
+          <label class="bond-search">Search sample rows
+            <input id="bond-query" data-testid="bond-query" type="search" placeholder="Issuer name or sample code">
+          </label>
+          <fieldset>
+            <legend>Yield (% return)</legend>
+            <p class="filter-note">The indicated yield on the row.</p>
+            <div class="chip-row" data-filter="yield">
+              <button type="button" data-value="6-8">6–8%</button>
+              <button type="button" data-value="8-10">8–10%</button>
+              <button type="button" data-value="10plus">&gt;10%</button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Balance tenure</legend>
+            <p class="filter-note">Time left until the face value is due.</p>
+            <div class="chip-row" data-filter="tenure">
+              <button type="button" data-value="0-1">0–1 year</button>
+              <button type="button" data-value="1-3">1–3 years</button>
+              <button type="button" data-value="3-5">3–5 years</button>
+              <button type="button" data-value="5plus">&gt;5 years</button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Interest payment frequency</legend>
+            <div class="chip-row" data-filter="frequency">
+              <button type="button" data-value="monthly">Monthly</button>
+              <button type="button" data-value="quarterly">Quarterly</button>
+              <button type="button" data-value="semi">Semi-annually</button>
+              <button type="button" data-value="annual">Annually</button>
+              <button type="button" data-value="cumulative">Cumulative at maturity</button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Security type</legend>
+            <div class="chip-row" data-filter="security">
+              <button type="button" data-value="secured">Secured</button>
+              <button type="button" data-value="unsecured">Unsecured</button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Credit rating</legend>
+            <p class="filter-note">A higher rating is the safer borrower. Sovereign is the government.</p>
+            <div class="chip-row" data-filter="rating">
+              <button type="button" data-value="AAA">AAA</button>
+              <button type="button" data-value="AA">AA</button>
+              <button type="button" data-value="A">A</button>
+              <button type="button" data-value="BBB">BBB</button>
+              <button type="button" data-value="Sovereign">Sovereign</button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Redemption type</legend>
+            <p class="filter-note">Whether the principal comes back on one date or in parts.</p>
+            <div class="chip-row" data-filter="redemption">
+              <button type="button" data-value="maturity">On maturity</button>
+              <button type="button" data-value="staggered">Staggered / partial</button>
+            </div>
+          </fieldset>
+          <button type="button" id="bond-clear" class="text-button">Clear filters</button>
+        </form>
+        <div>
+          <p id="bond-count" class="meta" data-testid="bond-count"></p>
+          <ul id="bond-results" class="bond-results" data-testid="bond-results"></ul>
+        </div>
+      </div>
+      <script id="bond-samples" type="application/json">{json.dumps(SAMPLE_BONDS)}</script>
+      <script src="/bond-filter.js"></script>
+    </article>"""
+    return page("Filter a bond list", body, posts, current="bond-investing")
+
+
 def category_page(slug: str, posts: list[dict]) -> str | None:
     name = CATEGORY_NAMES.get(slug)
     if not name:
@@ -370,6 +498,13 @@ def category_page(slug: str, posts: list[dict]) -> str | None:
             for post in found
         )
         listing = f'<div class="post-list">{items}</div>'
+        if slug == "bond-investing":
+            listing += (
+                '<div class="post-list"><a href="/bond-investing/filter-a-bond-list" data-testid="bond-filter-link">'
+                '<p class="meta">Practice screen</p>'
+                '<h3>Filter a sample bond list</h3>'
+                '<p>Yield, time left, payment frequency, security, rating, and redemption.</p></a></div>'
+            )
     else:
         listing = '<p class="empty" data-testid="category-empty">No guide is filed here yet. The Start Here set is the place to begin.</p>'
     body = f'<article class="article"><p class="eyebrow">{html.escape(name)}</p><h1>{html.escape(name)}</h1>{listing}</article>'
@@ -467,6 +602,7 @@ def build_site(dest: Path = DIST, origin: str = PUBLIC_ORIGIN) -> None:
         "/start-here": start_here(posts),
         "/tags": tags_page(posts),
         "/sitemap": sitemap_page(posts),
+        "/bond-investing/filter-a-bond-list": bond_filter_page(posts),
     }
     for slug, _name in CATEGORIES:
         document = category_page(slug, posts)
@@ -505,6 +641,8 @@ def lookup(path: str, posts: list[dict]) -> tuple[str, int]:
         return tags_page(posts), 200
     if path == "/sitemap":
         return sitemap_page(posts), 200
+    if path == "/bond-investing/filter-a-bond-list":
+        return bond_filter_page(posts), 200
     parts = [part for part in path.split("/") if part]
     document = None
     if len(parts) == 1:

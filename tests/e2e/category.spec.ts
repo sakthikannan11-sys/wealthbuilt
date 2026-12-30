@@ -11,8 +11,8 @@ test.describe('category pages', () => {
 
   test('shows the empty state when a category has no guide', async ({ homePage, categoryPage }) => {
     await homePage.open();
-    await homePage.openCategory('estate-planning');
-    await categoryPage.expectTitle('Estate Planning');
+    await homePage.openCategory('investments');
+    await categoryPage.expectTitle('Investments');
     await categoryPage.expectEmpty();
   });
 });
