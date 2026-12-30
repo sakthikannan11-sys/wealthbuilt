@@ -33,8 +33,10 @@ PROMISE = (
     "One worked rupee example in each guide."
 )
 HOME_QUOTES = [
-    "Insurance is more important than Investing",
-    "Build your Emergency Fund in parallel - it comes first when life hits today.",
+    "Insurance is more important than Investing...",
+    "Build your Emergency Fund in parallel - it comes first when life hits today...",
+    "Consistent Investing turns ordinary months in to Lasting Freedom...",
+    "Start today while the goal feels distant - quiet decades turn small habits into real options...",
 ]
 PUBLIC_ORIGIN = "https://wealthbuilt.vercel.app"
 
