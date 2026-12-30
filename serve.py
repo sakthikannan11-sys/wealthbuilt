@@ -379,19 +379,19 @@ def page(title: str, body: str, posts: list[dict], current: str = "") -> str:
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Newsreader:opsz,wght@6..72,500;6..72,650;6..72,700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/style.css?v=layout2">
 </head>
 <body>
   <header class="site-header">
-    <div class="wrap header-row">
+    <div class="wrap header-bar">
       <a class="logo" href="/" data-testid="logo">Wealth<span>built</span></a>
       <button class="search-btn" id="search-open" data-testid="search-open" type="button">Search <kbd>Ctrl</kbd> <kbd>K</kbd></button>
+      <nav class="nav-row">{"".join(nav)}</nav>
     </div>
-    <div class="wrap nav-row">{"".join(nav)}</div>
   </header>
   <main>{body}</main>
   <footer class="site-footer">
-    <div class="wrap">
+    <div class="wrap footer-bar">
       <ul class="footer-links">
         <li><a href="/" data-testid="footer-home">Home</a></li>
         <li><a href="/tags" data-testid="footer-tags">Tags</a></li>
