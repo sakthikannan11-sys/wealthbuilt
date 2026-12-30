@@ -98,28 +98,46 @@
 (function () {
   const node = document.querySelector("#home-quotes");
   const text = document.querySelector("#home-quote-text");
-  const controls = document.querySelector("#quote-controls");
-  const count = document.querySelector("#quote-count");
+  const meter = document.querySelector("#quote-meter");
+  const bar = document.querySelector("#quote-bar");
   if (!node || !text) return;
   const quotes = JSON.parse(node.textContent);
   if (quotes.length < 2) return;
   let index = 0;
+  const pause = 7000;
+
+  function fillBar() {
+    if (!bar || typeof bar.getTotalLength !== "function") return;
+    const length = bar.getTotalLength();
+    bar.style.transition = "none";
+    bar.style.strokeDasharray = String(length);
+    bar.style.strokeDashoffset = String(length);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        bar.style.transition = "stroke-dashoffset " + pause + "ms linear";
+        bar.style.strokeDashoffset = "0";
+      });
+    });
+  }
 
   function show(next) {
     index = (next + quotes.length) % quotes.length;
     text.textContent = quotes[index];
-    if (count) count.textContent = (index + 1) + " of " + quotes.length;
+    fillBar();
   }
 
-  controls.hidden = false;
-  document.querySelector("#quote-prev").addEventListener("click", () => show(index - 1));
-  document.querySelector("#quote-next").addEventListener("click", () => show(index + 1));
+  if (meter) meter.removeAttribute("hidden");
   let timer = 0;
   function start() {
-    timer = setInterval(() => show(index + 1), 7000);
+    clearInterval(timer);
+    fillBar();
+    timer = setInterval(() => show(index + 1), pause);
   }
   const box = document.querySelector(".quote-box");
-  box.addEventListener("mouseenter", () => clearInterval(timer));
+  box.addEventListener("mouseenter", () => {
+    clearInterval(timer);
+    if (bar) bar.style.transition = "none";
+  });
   box.addEventListener("mouseleave", start);
   show(0);
   start();

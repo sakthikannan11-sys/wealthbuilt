@@ -34,6 +34,7 @@ PROMISE = (
 )
 HOME_QUOTES = [
     "Insurance is more important than Investing",
+    "Build your Emergency Fund in parallel - it comes first when life hits today.",
 ]
 PUBLIC_ORIGIN = "https://wealthbuilt.vercel.app"
 
@@ -402,7 +403,7 @@ def page(title: str, body: str, posts: list[dict], current: str = "") -> str:
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Newsreader:opsz,wght@6..72,500;6..72,650;6..72,700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=tailwind">
+  <link rel="stylesheet" href="/style.css?v=adbanner">
 </head>
 <body class="bg-gradient-to-br from-amber-50 via-rose-50 to-sky-100 bg-fixed font-sans text-[1.05rem] leading-relaxed text-zinc-700">
   <header class="sticky top-0 z-20 border-b border-indigo-900 bg-gradient-to-r from-indigo-700 via-violet-600 to-fuchsia-700 shadow-[0_1px_3px_rgba(49,46,129,0.25)]">
@@ -435,7 +436,7 @@ def page(title: str, body: str, posts: list[dict], current: str = "") -> str:
     <div class="px-3.5 py-3"><ul id="search-results" class="m-0 max-h-[50vh] list-none overflow-auto p-1.5" data-testid="search-results"></ul></div>
   </dialog>
   <script id="search-index" type="application/json">{json.dumps(index)}</script>
-  <script src="/site.js?v=tailwind"></script>
+  <script src="/site.js?v=ecg"></script>
 </body>
 </html>"""
 
@@ -520,15 +521,15 @@ def home(posts: list[dict]) -> str:
       <p class="m-0 max-w-2xl text-lg text-white">{html.escape(PROMISE)}</p>
     </section>
     <section class="{SECTION}">
-      <div class="quote-box rounded-2xl border border-indigo-100 border-l-4 border-l-indigo-700 bg-white px-5 py-4 shadow-sm" data-testid="home-quote">
+      <div class="quote-box relative overflow-hidden rounded-2xl bg-gradient-to-r from-amber-300 via-amber-200 to-fuchsia-200 px-6 py-5 shadow-[0_10px_24px_rgba(67,56,202,0.18)]" data-testid="home-quote">
+        <p class="mb-2 text-[0.7rem] font-bold tracking-[0.18em] text-amber-950 uppercase">Wealthbuilt</p>
         <blockquote class="m-0">
-          <p class="m-0 font-serif text-[clamp(1.35rem,2.2vw,1.85rem)] leading-snug text-zinc-950" id="home-quote-text">{html.escape(HOME_QUOTES[0])}</p>
+          <p class="m-0 font-serif text-[clamp(1.45rem,2.4vw,2.05rem)] leading-snug text-zinc-950" id="home-quote-text">{html.escape(HOME_QUOTES[0])}</p>
         </blockquote>
-        <div class="mt-3 flex items-center gap-3" id="quote-controls" hidden>
-          <button class="cursor-pointer rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-[0.85rem] font-bold text-indigo-700 hover:bg-indigo-100" type="button" id="quote-prev" aria-label="Previous quote">Previous</button>
-          <p class="m-0 text-[0.85rem] text-zinc-500" id="quote-count"></p>
-          <button class="cursor-pointer rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-[0.85rem] font-bold text-indigo-700 hover:bg-indigo-100" type="button" id="quote-next" aria-label="Next quote">Next</button>
-        </div>
+        <svg id="quote-meter" class="mt-3 block w-full" width="100%" height="36" viewBox="0 0 1260 40" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="none" stroke="#4338ca" stroke-opacity="0.35" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M0 22 L36 22 L42 16 L48 22 L54 22 L58 26 L64 2 L72 38 L80 22 L92 17 L104 22 L140 22 L176 22 L182 16 L188 22 L194 22 L198 26 L204 2 L212 38 L220 22 L232 17 L244 22 L280 22 L316 22 L322 16 L328 22 L334 22 L338 26 L344 2 L352 38 L360 22 L372 17 L384 22 L420 22 L456 22 L462 16 L468 22 L474 22 L478 26 L484 2 L492 38 L500 22 L512 17 L524 22 L560 22 L596 22 L602 16 L608 22 L614 22 L618 26 L624 2 L632 38 L640 22 L652 17 L664 22 L700 22 L736 22 L742 16 L748 22 L754 22 L758 26 L764 2 L772 38 L780 22 L792 17 L804 22 L840 22 L876 22 L882 16 L888 22 L894 22 L898 26 L904 2 L912 38 L920 22 L932 17 L944 22 L980 22 L1016 22 L1022 16 L1028 22 L1034 22 L1038 26 L1044 2 L1052 38 L1060 22 L1072 17 L1084 22 L1120 22 L1156 22 L1162 16 L1168 22 L1174 22 L1178 26 L1184 2 L1192 38 L1200 22 L1212 17 L1224 22 L1260 22"></path>
+          <path id="quote-bar" fill="none" stroke="#4338ca" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" stroke-dasharray="2000" stroke-dashoffset="2000" d="M0 22 L36 22 L42 16 L48 22 L54 22 L58 26 L64 2 L72 38 L80 22 L92 17 L104 22 L140 22 L176 22 L182 16 L188 22 L194 22 L198 26 L204 2 L212 38 L220 22 L232 17 L244 22 L280 22 L316 22 L322 16 L328 22 L334 22 L338 26 L344 2 L352 38 L360 22 L372 17 L384 22 L420 22 L456 22 L462 16 L468 22 L474 22 L478 26 L484 2 L492 38 L500 22 L512 17 L524 22 L560 22 L596 22 L602 16 L608 22 L614 22 L618 26 L624 2 L632 38 L640 22 L652 17 L664 22 L700 22 L736 22 L742 16 L748 22 L754 22 L758 26 L764 2 L772 38 L780 22 L792 17 L804 22 L840 22 L876 22 L882 16 L888 22 L894 22 L898 26 L904 2 L912 38 L920 22 L932 17 L944 22 L980 22 L1016 22 L1022 16 L1028 22 L1034 22 L1038 26 L1044 2 L1052 38 L1060 22 L1072 17 L1084 22 L1120 22 L1156 22 L1162 16 L1168 22 L1174 22 L1178 26 L1184 2 L1192 38 L1200 22 L1212 17 L1224 22 L1260 22"></path>
+        </svg>
       </div>
       <script id="home-quotes" type="application/json">{json.dumps(HOME_QUOTES)}</script>
     </section>
