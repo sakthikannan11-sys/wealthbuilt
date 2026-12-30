@@ -49,12 +49,18 @@ CATEGORIES = [
 CATEGORY_NAMES = dict(CATEGORIES)
 MENU_CHILDREN = {
     "investments": [
-        ("investments", "Overview"),
-        ("mutual-funds", "Mutual Funds"),
-        ("stock-investing", "Stock Investing"),
-        ("post-office", "Post Office Schemes"),
-        ("bond-investing", "Bond Investing"),
-    ]
+        ("/investments", "Overview"),
+        ("/mutual-funds", "Mutual Funds"),
+        ("/stock-investing", "Stock Investing"),
+        ("/post-office", "Post Office Schemes"),
+        ("/bond-investing", "Bond Investing"),
+    ],
+    "insurance": [
+        ("/insurance", "Overview"),
+        ("/insurance/why-pure-term-insurance-matters", "Pure term insurance"),
+        ("/insurance/why-pure-health-insurance-matters", "Health insurance"),
+        ("/insurance/why-avoid-endowment-plans", "Avoid endowment plans"),
+    ],
 }
 TOP_NAV = [
     item
@@ -64,6 +70,11 @@ TOP_NAV = [
 START_HERE = [
     ("from-ctc-to-the-money-you-can-assign", "budgeting"),
     ("credit-card-interest-one-month", "debt-management"),
+    ("life-and-general-insurance-india", "insurance"),
+    ("term-health-endowment-same-premium", "insurance"),
+    ("why-pure-term-insurance-matters", "insurance"),
+    ("why-pure-health-insurance-matters", "insurance"),
+    ("why-avoid-endowment-plans", "insurance"),
     ("expense-ratio-10-year-sip", "mutual-funds"),
     ("mutual-fund-category-list", "mutual-funds"),
     ("large-mid-small-flexi-multicap", "mutual-funds"),
@@ -71,8 +82,21 @@ START_HERE = [
     ("post-office-savings-schemes", "post-office"),
     ("types-of-bonds-in-india", "bond-investing"),
     ("what-one-lakh-earns-in-three-bonds", "bond-investing"),
+    ("fire-number-from-annual-expenses", "retirement"),
     ("salary-tax-tax-year-2026-27", "tax-planning"),
 ]
+GUIDE_GROUP_FOR = {
+    "budgeting": "Budgeting",
+    "debt-management": "Debt Management",
+    "insurance": "Insurance",
+    "investments": "Investments",
+    "mutual-funds": "Investments",
+    "stock-investing": "Investments",
+    "post-office": "Investments",
+    "bond-investing": "Investments",
+    "retirement": "Retirement",
+    "tax-planning": "Tax Planning",
+}
 
 DISCLAIMER = (
     "Educational content only. Not a SEBI-registered investment advisor, "
@@ -261,9 +285,15 @@ def load_page(relative: str) -> tuple[dict, str]:
     return meta, body
 
 
-def nav_link(slug: str, name: str, current: str) -> str:
-    current_attr = ' aria-current="page"' if current == slug else ""
-    return f'<a href="/{slug}" data-testid="nav-{slug}"{current_attr}>{html.escape(name)}</a>'
+def path_is_current(path: str, current: str) -> bool:
+    return current == path or current.startswith(path + "/")
+
+
+def nav_link(href: str, name: str, current: str) -> str:
+    path = href.strip("/")
+    current_attr = ' aria-current="page"' if current == path else ""
+    test_id = "nav-" + path.replace("/", "-")
+    return f'<a href="{href}" data-testid="{test_id}"{current_attr}>{html.escape(name)}</a>'
 
 
 def navigation(current: str) -> str:
@@ -271,10 +301,12 @@ def navigation(current: str) -> str:
     for slug, name in TOP_NAV:
         children = MENU_CHILDREN.get(slug)
         if not children:
-            items.append(nav_link(slug, name, current))
+            items.append(nav_link(f"/{slug}", name, current))
             continue
-        open_class = " current" if current in {child for child, _label in children} else ""
-        links = "".join(nav_link(child, label, current) for child, label in children)
+        child_paths = [href.strip("/") for href, _label in children]
+        parent_on = path_is_current(slug, current) or any(path_is_current(path, current) for path in child_paths)
+        open_class = " current" if parent_on else ""
+        links = "".join(nav_link(href, label, current) for href, label in children)
         items.append(
             f'<details class="nav-drop{open_class}">'
             f'<summary data-testid="nav-{slug}-menu">{html.escape(name)}</summary>'
@@ -354,6 +386,17 @@ def start_here_posts(posts: list[dict]) -> list[dict]:
     return ordered
 
 
+def start_here_groups(posts: list[dict]) -> list[tuple[str, list[dict]]]:
+    groups: list[tuple[str, list[dict]]] = []
+    for post in start_here_posts(posts):
+        name = GUIDE_GROUP_FOR[post["category_slug"]]
+        if groups and groups[-1][0] == name:
+            groups[-1][1].append(post)
+        else:
+            groups.append((name, [post]))
+    return groups
+
+
 def card(post: dict, number: int | None = None) -> str:
     badge = f'<span class="num">{number}</span>' if number else ""
     meta = " · ".join(part for part in (post["category"], post["read_time"]) if part)
@@ -366,8 +409,20 @@ def card(post: dict, number: int | None = None) -> str:
 
 
 def home(posts: list[dict]) -> str:
-    ordered = start_here_posts(posts)
-    start = "".join(card(post, index) for index, post in enumerate(ordered, start=1))
+    number = 1
+    blocks = []
+    for name, group in start_here_groups(posts):
+        cards = []
+        for post in group:
+            cards.append(card(post, number))
+            number += 1
+        slug = name.lower().replace(" ", "-")
+        blocks.append(
+            f'<section class="guide-group" data-testid="start-group-{slug}">'
+            f"<h3>{html.escape(name)}</h3>"
+            f'<div class="cards">{"".join(cards)}</div></section>'
+        )
+    start = "".join(blocks)
     counts = []
     for slug, name in CATEGORIES:
         count = sum(1 for post in posts if post["category_slug"] == slug)
@@ -566,22 +621,35 @@ def post_page(category_slug: str, slug: str, posts: list[dict]) -> str | None:
       {verify}
       {render_markdown(post["body"])}
     </article>"""
-    return page(post["title"], body, posts, current=category_slug)
+    return page(post["title"], body, posts, current=post["url"].strip("/"))
 
 
 def start_here(posts: list[dict]) -> str:
-    ordered = start_here_posts(posts)
-    items = "".join(
-        f'<li><a href="{post["url"]}">{html.escape(post["title"])}</a> — {html.escape(post["category"])}</li>'
-        for post in ordered
-    )
+    groups = start_here_groups(posts)
+    total = sum(len(group) for _, group in groups)
+    number = 1
+    sections = []
+    for name, group in groups:
+        items = []
+        for post in group:
+            items.append(
+                f'<li value="{number}"><a href="{post["url"]}">{html.escape(post["title"])}</a>'
+                f" — {html.escape(post['category'])}</li>"
+            )
+            number += 1
+        slug = name.lower().replace(" ", "-")
+        sections.append(
+            f'<section class="guide-group" data-testid="start-group-{slug}">'
+            f"<h2>{html.escape(name)}</h2><ol>{''.join(items)}</ol></section>"
+        )
     article = (
         '<article class="article">'
         "<h1>Start Here: Essential Guides</h1>"
-        f"<p>Read these {len(ordered)} in order. The first guides find the money you can assign. "
-        "The investment guides then show fund labels, a share trade, post office schemes, and bonds. "
-        "Each one has a worked rupee example.</p>"
-        f"<ol>{items}</ol>"
+        f"<p>Read these {total} in menu order: Budgeting, Debt Management, Insurance "
+        "(life and general cover, the same premium used three ways, pure term, health, and endowment), "
+        "Investments (mutual funds, stock investing, post office schemes, and bonds), "
+        "Retirement, and Tax Planning. Each one has a worked rupee example.</p>"
+        f"{''.join(sections)}"
         "</article>"
     )
     return page("Start Here: Essential Guides", article, posts)
