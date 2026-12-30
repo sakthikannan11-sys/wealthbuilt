@@ -60,3 +60,31 @@
     }
   });
 })();
+
+(function () {
+  const drops = document.querySelectorAll("details.nav-drop");
+  if (!drops.length) return;
+
+  function closeAll(except) {
+    drops.forEach((drop) => {
+      if (drop !== except) drop.removeAttribute("open");
+    });
+  }
+
+  drops.forEach((drop) => {
+    drop.addEventListener("toggle", () => {
+      if (drop.open) closeAll(drop);
+    });
+    drop.querySelectorAll(".nav-drop-panel a").forEach((link) => {
+      link.addEventListener("click", () => {
+        drop.removeAttribute("open");
+      });
+    });
+  });
+
+  document.addEventListener("click", (event) => {
+    drops.forEach((drop) => {
+      if (!drop.contains(event.target)) drop.removeAttribute("open");
+    });
+  });
+})();

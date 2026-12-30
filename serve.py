@@ -475,6 +475,11 @@ def home(posts: list[dict]) -> str:
       <p class="lede">{html.escape(PROMISE)}</p>
     </section>
     <section class="section wrap">
+      <blockquote class="home-quote" data-testid="home-quote">
+        <p>Insurance is more important than Investing</p>
+      </blockquote>
+    </section>
+    <section class="section wrap">
       <h2>The sections</h2>
       <div class="grid pillars">{pillars}</div>
     </section>

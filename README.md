@@ -37,7 +37,7 @@ Playwright starts `python serve.py` on http://127.0.0.1:4173 before the tests. I
 | `tests/e2e/search.spec.ts` | Search by title, the empty state, and opening a result |
 | `tests/e2e/category.spec.ts` | A category with a guide, and an empty category |
 
-The home and search tests open **From CTC to the money you can assign** and check the reader question and the ₹20,300 example.
+The home and search tests open **From CTC to the money you can assign** and check the reader question and the ₹27,633.33 example.
 
 ## Architecture overview
 

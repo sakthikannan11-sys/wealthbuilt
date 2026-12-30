@@ -13,7 +13,7 @@ export const ctcGuide: Guide = {
   categorySlug: 'budgeting',
   title: 'From CTC to the money you can assign',
   readerQuestion: 'What can I actually assign each month?',
-  exampleAmount: '₹20,300',
+  exampleAmount: '₹27,633.33',
 };
 
 export const deliveryGuide: Guide = {
